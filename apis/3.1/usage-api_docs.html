@@ -52,6 +52,12 @@
     .enum-val { display: inline-block; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; margin: 1px 2px 1px 0; }
     .ref-link { font-family: monospace; font-size: 10px; color: #555; }
     .schema-desc { font-size: 11px; color: #555; line-height: 1.4; }
+    a.ref-link { text-decoration: none; } a.ref-link:hover { text-decoration: underline; }
+    .toc { columns: 3; font-size: 12px; margin: 0 0 24px; padding-left: 18px; }
+    .toc a { color: #555; text-decoration: none; font-family: monospace; }
+    .md-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    .md-table th, .md-table td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; }
+    .md-table th { background: #f7f7f7; }
 
     /* Contact footer */
     .footer { margin-top: 48px; font-size: 11px; color: #aaa; border-top: 1px solid #eee; padding-top: 12px; }
@@ -60,14 +66,14 @@
 <body>
 
 <h1>Usage API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 19 November 2026 &nbsp;|&nbsp; Bron: usage-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 11 December 2026 &nbsp;|&nbsp; Bron: usage-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v1.1.0-rc.1</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v1.1.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>1.1.0-rc.1</td></tr>
+<tr><td>Versie</td><td>1.1.0-rc.2</td></tr>
 <tr><td>Afkorting</td><td>USA</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Verwerven en in gebruik nemen</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -77,7 +83,7 @@
 </table>
 
 <h2>Beschrijving</h2>
-<div class="description"><p>The Usage API is implemented by the <code>Licentieregistratie</code> and <code>Aanspraakmanager</code>.<br>The Usage API is used to report InitialActivations of digital learning materials to the <code>Aanspraakmanager</code>.</p><p>InitialActivation information is being send via the message-confirmation transaction pattern.<br>Therefore the consuming reference component <code>Aanspraakmanager</code> needs to implement endpoints to receive usage data.</p><p>The <code>Licentieregistratie</code> is the source of Usage information and provides GET endpoints to the <code>Aanspraakmanager</code> and <code>Bestelomgeving leermiddelen</code> for support and billing reasons.<br>Moreover, the <code>Leermiddelendashboard</code> is able to request Usage information for a school or a student at a school.</p></div>
+<div class="description"><p>De Usage API wordt geïmplementeerd door de <code>Licentieregistratie</code> en de <code>Aanspraakmanager</code>.<br>De Usage API wordt gebruikt om de ingebruikname (InitialActivation) van digitale leermiddelen te melden aan de <code>Aanspraakmanager</code>.</p><p>InitialActivation-berichten worden verstuurd volgens het transactiepatroon bericht-bevestiging.<br>De afnemende referentiecomponent <code>Aanspraakmanager</code> moet daarom endpoints implementeren om deze berichten te ontvangen.</p><p>De <code>Licentieregistratie</code> is de bron van gebruiksinformatie en biedt GET-endpoints aan de <code>Aanspraakmanager</code> en de <code>Bestelomgeving leermiddelen</code> voor ondersteuning en facturering.<br>Daarnaast kan het <code>Leermiddelendashboard</code> gebruiksinformatie opvragen voor een school of voor een gebruiker op een school.</p><p><strong>Procesafspraken.</strong> Het gedrag van verzender en ontvanger in de asynchrone uitwisseling (event mediator en event processor) is vastgelegd onder <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/1966128" target="_blank">Transactiepatronen</a> en staat los van de versie van deze API.</p><p><strong>Statuscodes Usage API (70xx)</strong></p><ul><li><code>7011</code> - entitlementId unknown: Het entitlementId is onbekend.</li><li><code>7021</code> - deliveryOrderId unknown: Het deliveryOrderId is onbekend</li><li><code>7031</code> - School missing: Onderwijsorganisatie is niet gespecificeerd</li><li><code>7032</code> - School unknown: Gespecificeerde Onderwijsorganisatie is niet bekend</li><li><code>7033</code> - User missing: Onderwijsdeelnemer of Onderwijsmedewerker is niet gespecificeerd</li><li><code>7034</code> - User unknown: Gespecificeerde onderwijsdeelnemer of onderwijsmedewerker is niet bekend bij Ontvanger</li><li><code>7041</code> - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie</li><li><code>7042</code> - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
   <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
@@ -123,181 +129,9 @@
 </table>
 
 <h2>Schemas</h2>
-<h3>InitialActivation</h3>
-<div class="description"><p>The message a <code>Licentieregistratie</code> sends to the <code>Aanspraakmanager</code> after a Student or Employee activates (and first uses) a Product.<br>The Student or Employee exercises his right to activate the Product and the entitlement is licensed for the Product.</p></div><div class="toelichting">Het bericht InitialActivation wordt door de Licentieregistratie naar de Aanspraakmanager gestuurd bij in gebruik name van een leermiddel. Dit bericht is een bevestiging vanuit de Licentieregistratie aan de Aanspraakmanager dat een aanspraak in gebruik is genomen en een licentie is aangemaakt.
-
-In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze afhankelijk is van het moment van in gebruik nemen van het leermiddel. Dit is bijvoorbeeld van toepassing zodra een licentie een looptijd heeft van 1 jaar na in gebruik name. De looptijd is hierdoor voor ieder van de eindgebruikers anders.</div>
-<div class="toelichting">Indien entitlementType is school-student of school-employee of school-activationcode: verplicht: school</div><div class="toelichting">Indien entitlementType is school-activationcode of customer-activationcode: verplicht: activationCode</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">entitlementId</span></td>
-      <td><span class="field-type">string (uuid)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The Entitlement which included the right of the Student or Employee to activate the Product.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In gebruik name wordt gekoppeld aan exact 1 entitlement</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">productId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Refers to a (bundled) product on the Entitlement.</span></td>
-      <td><span class="schema-desc">8717927130834</span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">entitlementType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The entitlement type specifies if a student, employee or a user with an activation code can activate and license the product.</span><div class="enum-list">enum: <span class="enum-val">school-student</span> <span class="enum-val">school-employee</span> <span class="enum-val">school-activationcode</span> <span class="enum-val">customer-student</span> <span class="enum-val">customer-activationcode</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">school</span></td>
-      <td><span class="ref-link">→ SchoolReference</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Indien de aanspraak behoort tot een leveringsorder van een school dan is deze waarde gevuld.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">user</span></td>
-      <td><span class="ref-link">→ UserReference</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">de primaire identifier, of indien deze niet aanwezig is, een secundaire identifier, van de eindgebruiker die het product in gebruik heeft genomen.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">activationCode</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">In case the Product has been activated by an activation code, the <code>Licentieregistratie</code> reports here that the activation code is being issued.</span></td>
-      <td><span class="schema-desc">XXXXXX</span></td><td><span class="schema-desc">Verplicht zodra leermiddel in gebruik is genomen met een activatiecode</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">usageDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The date the Product has been activated. Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc">2022-09-12</span></td><td><span class="schema-desc">Waarde is verplicht</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">usageType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Within the InitialActivation message this value is always initial-activation</span><div class="enum-list">enum: <span class="enum-val">initial-activation</span> <span class="enum-val">unique-usage</span> <span class="enum-val">weekly-usage</span> <span class="enum-val">monthly-usage</span></div><div class="enum-list">default: <span class="enum-val">initial-activation</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In het geval van een in gebruik name is de waarde InitialActivation</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">expirationDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The expiration date until this Student or Employee has the right to use the Product. Format: YYYY-MM-DD (according to RFC3339). In case the Entitlement specified a minExpirationDate, the expirationDate equals this minExpirationDate or lies further in the future. The expirationDate allows the <code>Licentieregistratie</code> to have license periods for each individual License on an Entitlement.</span></td>
-      <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">Waarde is verplicht om in te vullen bij InitialActivation event Indien in de aanspraak een minExpirationDate waarde gevuld was, dan is de waarde in dit veld gelijk aan of verder in de toekomst.</span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>DeliveryOrderUsage</h3>
-<div class="description"><p>This object reports all Usage information for a single DeliveryOrder.<br>Status information from the Entitlement is added to create a reporting overview of quantities entitled, licensed, and used.</p></div><div class="toelichting">Het object DeliveryOrderUsage aggregeert alle gebruiksgegevens van aanspraken voor een leveringsorder. Dit object wordt niet via berichten verstuurd naar de aanspraakmanager en is op te vragen via de GET endpoints van de Licentieregistratie.</div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">deliveryOrderId</span></td>
-      <td><span class="field-type">string (uuid)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The deliveryOrderId which was part of the DeliveryOrder request send by the <code>Bestelomgeving leermiddelen</code> to the <code>Aanspraakmanager</code> and from the `Aanspraakmanager to the Licentieregistratie.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In gebruik name wordt gekoppeld aan exact 1 entitlement</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">totalEntitled</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are entitled to users.</span></td>
-      <td><span class="schema-desc">10</span></td><td><span class="schema-desc">Optionele veld gebaseerd op statusinformatie uit de EntitlementUsage</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">totalLicensed</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are licensed to users.</span></td>
-      <td><span class="schema-desc">40</span></td><td><span class="schema-desc">Idem</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">totalCancelled</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are cancelled for users.</span></td>
-      <td><span class="schema-desc">3</span></td><td><span class="schema-desc">Idem</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">totalBlocked</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are blocked for users.</span></td>
-      <td><span class="schema-desc">0</span></td><td><span class="schema-desc">Idem</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">totalExpired</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are expired for users.</span></td>
-      <td><span class="schema-desc">0</span></td><td><span class="schema-desc">Idem</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">entitlements</span></td>
-      <td><span class="field-type">array[EntitlementUsage]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The entitlements which are registered on the Contract. For each <code>licensed</code> entitlement, the <code>Licentieregistratie</code> has send an InitialActivation event.&#x27;</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde is verplicht om in te vullen</span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>SchoolUserUsage</h3>
-<div class="description"><p>This object reports all Usage information from a single Student or Employee from a School.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">school</span></td>
-      <td><span class="ref-link">→ SchoolReference</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">user</span></td>
-      <td><span class="ref-link">→ UserReference</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">totalEntitled</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are entitled for this user.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">totalLicensed</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are licensed for this users.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">totalCancelled</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are cancelled for this users.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">totalBlocked</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are blocked for this users.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">totalExpired</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Total number of entitlements that are expired for this users.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">entitlements</span></td>
-      <td><span class="field-type">array[EntitlementUsage]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">An array of all entitlements for the Student or Employee.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>EntitlementUsage</h3>
-<div class="description"><p>This object reports all Usage information from a single Entitlement.<br>Moreover, information from the Entitlement is added to create a reporting overview of quantities entitled, licensesd and active usage.</p></div><div class="toelichting">Het object EntitlementUsage bevat gebruiksgegevens met betrekking tot de aanspraak. Dit object wordt niet via berichten verstuurd naar de aanspraakmanager en is op te vragen via de GET endpoints van de Licentieregistratie.</div>
+<ul class="toc"><li><a href="#schema-EntitlementUsage">EntitlementUsage</a></li><li><a href="#schema-SchoolReference">SchoolReference</a></li><li><a href="#schema-UserReference">UserReference</a></li><li><a href="#schema-usage">usage</a></li><li><a href="#schema-DeliveryOrderUsage">DeliveryOrderUsage</a></li><li><a href="#schema-SchoolUserUsage">SchoolUserUsage</a></li><li><a href="#schema-InitialActivation">InitialActivation</a></li><li><a href="#schema-StatusResponse">StatusResponse</a></li></ul>
+<h3 id="schema-EntitlementUsage">EntitlementUsage</h3>
+<div class="description"><p>Dit object bevat alle gebruiksinformatie van één entitlement.<br>Daarnaast is informatie uit het entitlement toegevoegd voor een overzicht van de aantallen toegekend, gelicenseerd en actief gebruikt.</p></div><div class="toelichting">Het object EntitlementUsage bevat gebruiksgegevens met betrekking tot de aanspraak. Dit object wordt niet via berichten verstuurd naar de aanspraakmanager en is op te vragen via de GET endpoints van de Licentieregistratie.</div>
 <div class="toelichting">Indien entitlementType is school-student of school-employee of school-activationcode: verplicht: school; foutcode 7031</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
   <tbody>
@@ -305,53 +139,53 @@ In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze 
       <td><span class="field-name">entitlementId</span></td>
       <td><span class="field-type">string (uuid)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The identifier of the Entitlement.</span></td>
+      <td><span class="schema-desc">Unieke identifier van het entitlement.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">In gebruik name wordt gekoppeld aan exact 1 entitlement</span></td>
     </tr>    <tr>
       <td><span class="field-name">productId</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Refers to a (bundled) product from the Entitlement.</span></td>
+      <td><span class="schema-desc">Identifier van het leermiddel: een (gebundeld) product uit het entitlement.</span></td>
       <td><span class="schema-desc">8717927130834</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">entitlementType</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The entitlement type specifies if a student, employee or a user with an activation code can activate and license the product.</span><div class="enum-list">enum: <span class="enum-val">school-student</span> <span class="enum-val">school-employee</span> <span class="enum-val">school-activationcode</span> <span class="enum-val">customer-student</span> <span class="enum-val">customer-activationcode</span></div></td>
+      <td><span class="schema-desc">Het type aanspraak beschrijft op welke wijze een individu een aanspraak kan activeren. Dit kan met behulp van een ID of een activatiecode en al dan niet vanuit een onderwijsorganisatie.</span><div class="enum-list">enum: <span class="enum-val">school-student</span> <span class="enum-val">school-employee</span> <span class="enum-val">school-activationcode</span> <span class="enum-val">customer-student</span> <span class="enum-val">customer-activationcode</span></div></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">entitlementStatus</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status of the Entitlement as registered by the <code>Licentieregistratie</code>.</span><div class="enum-list">enum: <span class="enum-val">entitled</span> <span class="enum-val">licensed</span> <span class="enum-val">cancelled</span> <span class="enum-val">blocked</span></div></td>
+      <td><span class="schema-desc">De status waarin de aanspraak zich bevindt, zoals geregistreerd door de <code>Licentieregistratie</code>.</span><div class="enum-list">enum: <span class="enum-val">entitled</span> <span class="enum-val">licensed</span> <span class="enum-val">cancelled</span> <span class="enum-val">blocked</span></div></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Status conform de levenscyclus van de Aanspraak.</span></td>
     </tr>    <tr>
       <td><span class="field-name">school</span></td>
-      <td><span class="ref-link">→ SchoolReference</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-SchoolReference">SchoolReference</a></span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">This value is mandatory if the entitlementType is school-student, school-employee or school-activationcode</span></td>
+      <td><span class="schema-desc">Referentie naar de onderwijsorganisatie die het leermiddel verworven heeft. Verplicht als het entitlementType school-student, school-employee of school-activationcode is.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Indien de aanspraak behoort tot een leveringsorder van een school dan is deze waarde gevuld.</span></td>
     </tr>    <tr>
       <td><span class="field-name">user</span></td>
-      <td><span class="ref-link">→ UserReference</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-UserReference">UserReference</a></span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">This value is mandatory if the entitlementType is school-student, school-employee or customer-student</span></td>
+      <td><span class="schema-desc">Referentie naar de eindgebruiker die het activatie- en gebruiksrecht op het leermiddel heeft. Verplicht als het entitlementType school-student, school-employee of customer-student is.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">de primaire identifier, of indien deze niet aanwezig is, een secundaire identifier, van de eindgebruiker die het product in gebruik heeft genomen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">activationCode</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">This value is mandatory if the entitlementType is school-activationcode or customer-activationcode.   The activation code as send by the <code>Aanspraakmanager</code> as part of the entitlement. In case the entitlementStatus is Licensed, the product is activated with the activation code. It is not able to use the activation code again.</span></td>
+      <td><span class="schema-desc">Activatiecode die is gebruikt bij de ingebruikname. Verplicht als het entitlementType school-activationcode of customer-activationcode is.  Dit is de activatiecode die de <code>Aanspraakmanager</code> in het entitlement heeft meegestuurd. Is de entitlementStatus licensed, dan is het leermiddel met deze activatiecode geactiveerd. De activatiecode kan dan niet opnieuw gebruikt worden.</span></td>
       <td><span class="schema-desc">XXXXXX</span></td><td><span class="schema-desc">Verplicht zodra leermiddel in gebruik is genomen met een activatiecode</span></td>
     </tr>    <tr>
       <td><span class="field-name">expirationDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The expiration date of this entitlement. Format: YYYY-MM-DD (according to RFC3339).</span></td>
+      <td><span class="schema-desc">Datum waarop de licentie op het leermiddel verloopt voor de eindgebruiker. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">Waard is verplicht zodra de status licensed is.</span></td>
     </tr>    <tr>
       <td><span class="field-name">usage</span></td>
-      <td><span class="ref-link">→ usage</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-usage">usage</a></span></td>
       <td><span class="badge-o">O</span></td>
       <td><span class="schema-desc"></span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde is verplicht om in te vullen</span></td>
@@ -359,54 +193,27 @@ In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze 
   </tbody>
 </table>
 
-<h3>usage</h3>
-<div class="toelichting">Het object Usage beschrijft het moment van de leermiddelactivatie en het leermiddelgebruik van een product door een eindgebruiker.</div>
-<table class="schema-table">
+<h3 id="schema-SchoolReference">SchoolReference</h3>
+<div class="description"><p>Referentie naar een onderwijsorganisatie (school).</p></div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">firstUsed</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The date the Product has been activated (and first used) by the Student or Employee. Format: YYYY-MM-DD (according to RFC3339).  This date has been reported by the <code>Licentieregistratie</code> in the InitialActivation event.&#x27;</span></td>
-      <td><span class="schema-desc">2022-09-12</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">lastUsed</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The date the Product has last been used by the Student or Employee. Format: YYYY-MM-DD (according to RFC3339). This information is only exchanged within the scope of usage.usage.</span></td>
-      <td><span class="schema-desc">2022-09-12</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">frequencyOfUsage</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Indicator how often the Student or Employee has used the Product (count at moment of login).  This information is optional and only exchanged within the scope of usage.usage.</span></td>
-      <td><span class="schema-desc">90</span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>SchoolReference</h3>
-<div class="description"><p>A reference to a School organisation.</p></div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">organisationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School. For Schools the <code>OnderwijsaanbiederId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">De primaire identifier van een school. Voor scholen wordt de <code>OnderwijsaanbiederId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">104A158</span></td>
     </tr>    <tr>
       <td><span class="field-name">organisationIds</span></td>
       <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>SchoolReference.organisationIds</h3>
+<h3 id="schema-SchoolReference.organisationIds">SchoolReference.organisationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -427,7 +234,7 @@ In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze 
   </tbody>
 </table>
 
-<h3>UserReference</h3>
+<h3 id="schema-UserReference">UserReference</h3>
 
 <div class="toelichting">Indien userMasterIdentifier leeg: verplicht: userIds</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -436,18 +243,18 @@ In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze 
       <td><span class="field-name">userMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a User. For Students the ECK iD is used. For Employees this value is empty. There is no primary identifier for Employees. (either userMasterIdentifier or userIds is required)</span></td>
+      <td><span class="schema-desc">De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt. Voor onderwijsmedewerkers is deze waarde leeg: er is geen primaire identifier voor onderwijsmedewerkers. (userMasterIdentifier of userIds is verplicht)</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">userIds</span></td>
       <td><span class="ref-link">→ array[UserReference.userIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for a User. This value is used whenever the primary identifier is not available. For Employees this value is mandatory. (either userMasterIdentifier or userIds is required)</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. Voor onderwijsmedewerkers is deze waarde verplicht. (userMasterIdentifier of userIds is verplicht)</span></td>
       
     </tr>
   </tbody>
 </table>
-<h3>UserReference.userIds</h3>
+<h3 id="schema-UserReference.userIds">UserReference.userIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -468,8 +275,208 @@ In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze 
   </tbody>
 </table>
 
-<h3>StatusResponse</h3>
-<div class="description"><p>Functional status code and status message.</p></div>
+<h3 id="schema-usage">usage</h3>
+<div class="toelichting">Het object Usage beschrijft het moment van de leermiddelactivatie en het leermiddelgebruik van een product door een eindgebruiker.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">firstUsed</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum van ingebruikname van het leermiddel door de onderwijsdeelnemer of onderwijsmedewerker. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).  Deze datum heeft de <code>Licentieregistratie</code> gemeld in het InitialActivation-bericht.</span></td>
+      <td><span class="schema-desc">2022-09-12</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">lastUsed</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Datum van laatste gebruik van het leermiddel door de onderwijsdeelnemer of onderwijsmedewerker. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>). Deze informatie wordt alleen uitgewisseld binnen de scope usage.usage.</span></td>
+      <td><span class="schema-desc">2022-09-12</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">frequencyOfUsage</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Indicator voor hoe vaak het leermiddel door de eindgebruiker is gebruikt (telling bij het inloggen).  Deze informatie is optioneel en wordt alleen uitgewisseld binnen de scope usage.usage.</span></td>
+      <td><span class="schema-desc">90</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-DeliveryOrderUsage">DeliveryOrderUsage</h3>
+<div class="description"><p>Dit object bevat alle gebruiksinformatie van één leveringsorder (DeliveryOrder).<br>Statusinformatie uit de entitlements is toegevoegd voor een overzicht van de aantallen toegekend (entitled), gelicenseerd (licensed) en gebruikt.</p></div><div class="toelichting">Het object DeliveryOrderUsage aggregeert alle gebruiksgegevens van aanspraken voor een leveringsorder. Dit object wordt niet via berichten verstuurd naar de aanspraakmanager en is op te vragen via de GET endpoints van de Licentieregistratie.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">deliveryOrderId</span></td>
+      <td><span class="field-type">string (uuid)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Unieke identifier van de leveringsorder, zoals meegestuurd in het DeliveryOrder-verzoek van de <code>Bestelomgeving leermiddelen</code> aan de <code>Aanspraakmanager</code> en van de <code>Aanspraakmanager</code> aan de <code>Licentieregistratie</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In gebruik name wordt gekoppeld aan exact 1 entitlement</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">totalEntitled</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken met de status entitled.</span></td>
+      <td><span class="schema-desc">10</span></td><td><span class="schema-desc">Optionele veld gebaseerd op statusinformatie uit de EntitlementUsage</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">totalLicensed</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken met de status licensed.</span></td>
+      <td><span class="schema-desc">40</span></td><td><span class="schema-desc">Idem</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">totalCancelled</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken met de status cancelled.</span></td>
+      <td><span class="schema-desc">3</span></td><td><span class="schema-desc">Idem</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">totalBlocked</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken met de status blocked.</span></td>
+      <td><span class="schema-desc">0</span></td><td><span class="schema-desc">Idem</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">totalExpired</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken met de status expired.</span></td>
+      <td><span class="schema-desc">0</span></td><td><span class="schema-desc">Idem</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">entitlements</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-EntitlementUsage">EntitlementUsage</a>]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een array met de objecten EntitlementUsage die onder de leveringsorder vallen. Voor elk entitlement met status <code>licensed</code> heeft de <code>Licentieregistratie</code> een InitialActivation-bericht verstuurd.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde is verplicht om in te vullen</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-SchoolUserUsage">SchoolUserUsage</h3>
+<div class="description"><p>Dit object bevat alle gebruiksinformatie van één onderwijsdeelnemer of onderwijsmedewerker van een school.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">school</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-SchoolReference">SchoolReference</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">user</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-UserReference">UserReference</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">totalEntitled</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken van deze gebruiker met de status entitled.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">totalLicensed</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken van deze gebruiker met de status licensed.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">totalCancelled</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken van deze gebruiker met de status cancelled.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">totalBlocked</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken van deze gebruiker met de status blocked.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">totalExpired</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het aantal aanspraken van deze gebruiker met de status expired.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">entitlements</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-EntitlementUsage">EntitlementUsage</a>]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een array met alle entitlements van de onderwijsdeelnemer of onderwijsmedewerker.</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-InitialActivation">InitialActivation</h3>
+<div class="description"><p>Bericht dat de <code>Licentieregistratie</code> naar de <code>Aanspraakmanager</code> stuurt bij ingebruikname van een leermiddel door een onderwijsdeelnemer of onderwijsmedewerker.<br>Het bericht bevestigt dat een aanspraak in gebruik is genomen en dat er een licentie is aangemaakt.</p></div><div class="toelichting">Het bericht InitialActivation wordt door de Licentieregistratie naar de Aanspraakmanager gestuurd bij in gebruik name van een leermiddel. Dit bericht is een bevestiging vanuit de Licentieregistratie aan de Aanspraakmanager dat een aanspraak in gebruik is genomen en een licentie is aangemaakt.
+
+In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze afhankelijk is van het moment van in gebruik nemen van het leermiddel. Dit is bijvoorbeeld van toepassing zodra een licentie een looptijd heeft van 1 jaar na in gebruik name. De looptijd is hierdoor voor ieder van de eindgebruikers anders.</div>
+<div class="toelichting">Indien entitlementType is school-student of school-employee of school-activationcode: verplicht: school</div><div class="toelichting">Indien entitlementType is school-activationcode of customer-activationcode: verplicht: activationCode</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">entitlementId</span></td>
+      <td><span class="field-type">string (uuid)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Unieke identifier van het entitlement waarmee de onderwijsdeelnemer of onderwijsmedewerker het recht had het leermiddel te activeren.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In gebruik name wordt gekoppeld aan exact 1 entitlement</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">productId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Identifier van het leermiddel: een (gebundeld) product op het entitlement.</span></td>
+      <td><span class="schema-desc">8717927130834</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">entitlementType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het type aanspraak beschrijft op welke wijze een individu een aanspraak kan activeren. Dit kan met behulp van een ID of een activatiecode en al dan niet vanuit een onderwijsorganisatie.</span><div class="enum-list">enum: <span class="enum-val">school-student</span> <span class="enum-val">school-employee</span> <span class="enum-val">school-activationcode</span> <span class="enum-val">customer-student</span> <span class="enum-val">customer-activationcode</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">school</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-SchoolReference">SchoolReference</a></span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Indien de aanspraak behoort tot een leveringsorder van een school dan is deze waarde gevuld.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">user</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-UserReference">UserReference</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">de primaire identifier, of indien deze niet aanwezig is, een secundaire identifier, van de eindgebruiker die het product in gebruik heeft genomen.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">activationCode</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Activatiecode die is gebruikt bij de ingebruikname. Is het leermiddel met een activatiecode geactiveerd, dan meldt de <code>Licentieregistratie</code> hier dat de activatiecode is uitgegeven.</span></td>
+      <td><span class="schema-desc">XXXXXX</span></td><td><span class="schema-desc">Verplicht zodra leermiddel in gebruik is genomen met een activatiecode</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">usageDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum van ingebruikname van het leermiddel. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2022-09-12</span></td><td><span class="schema-desc">Waarde is verplicht</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">usageType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Type gebruiksgegeven. In het bericht InitialActivation is deze waarde altijd <code>initial-activation</code>.</span><div class="enum-list">enum: <span class="enum-val">initial-activation</span> <span class="enum-val">unique-usage</span> <span class="enum-val">weekly-usage</span> <span class="enum-val">monthly-usage</span></div><div class="enum-list">default: <span class="enum-val">initial-activation</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In het geval van een in gebruik name is de waarde InitialActivation</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">expirationDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum waarop de licentie op het leermiddel verloopt voor deze onderwijsdeelnemer of onderwijsmedewerker. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>). Bevat het entitlement een minExpirationDate, dan is de expirationDate gelijk aan die minExpirationDate of ligt die later. Met de expirationDate kan de <code>Licentieregistratie</code> per afzonderlijke licentie op een entitlement een eigen looptijd hanteren.</span></td>
+      <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">Waarde is verplicht om in te vullen bij InitialActivation event Indien in de aanspraak een minExpirationDate waarde gevuld was, dan is de waarde in dit veld gelijk aan of verder in de toekomst.</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-StatusResponse">StatusResponse</h3>
+<div class="description"><p>Functionele statuscode en statusmelding.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -477,13 +484,13 @@ In dit bericht wordt optioneel een nieuwe expirationDate toegevoegd indien deze 
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functional status code, as defined in &quot;Status- en foutcodes 1.0.0&quot;. Codes are sent as integers without leading zeros (0011 = 11).  Algemeen (00xx) - applies to every API:   * <code>0000</code> - OK: Bevraging succesvol (HTTP 200).   * <code>0001</code> - Created: Bericht heeft geleid tot registratie van een nieuwe entiteit (HTTP 201).   * <code>0002</code> - Accepted: Bericht geaccepteerd (HTTP 202).   * <code>0011</code> - Schema incorrect: Schemavalidatie niet succesvol (HTTP 400).   * <code>0012</code> - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion niet verwerken (HTTP 400).   * <code>0021</code> - scope required: Leverancier is niet geautoriseerd voor scope (HTTP 401).   * <code>0022</code> - consent required: Informatieobject van classificatie IV zonder geactiveerde gegevensdienst (HTTP 403).   * <code>0023</code> - school unknown: De client communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server (HTTP 400).   * <code>0099</code> - Overige reden: Vullingsregel: neem in statusMessage een beschrijving van de reden op.  Usage API (70xx):   * <code>7011</code> - entitlementId unknown: Het entitlementId is onbekend.   * <code>7021</code> - deliveryOrderId unknown: Het deliveryOrderId is onbekend   * <code>7031</code> - School missing: Onderwijsorganisatie is niet gespecificeerd   * <code>7032</code> - School unknown: Gespecificeerde Onderwijsorganisatie is niet bekend   * <code>7033</code> - User missing: Onderwijsdeelnemer of Onderwijsmedewerker is niet gespecificeerd   * <code>7034</code> - User unknown: Gespecificeerde onderwijsdeelnemer of onderwijsmedewerker is niet bekend bij Ontvanger   * <code>7041</code> - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie   * <code>7042</code> - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">See functional status messages within the Documentation.</span></td>
+      <td><span class="schema-desc">Zie de functionele statusmeldingen in de documentatie.</span></td>
       
     </tr>
   </tbody>
