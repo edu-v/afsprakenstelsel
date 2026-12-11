@@ -1,37 +1,50 @@
 openapi: 3.1.1
 info:
   title: Entitlement API
-  version: 1.2.0-rc.1
-  description: 'The Entitlement API is implemented by the `Aanspraakmanager`, `Licentieregistratie`, and
-    `Leermiddelenportaal`.
+  version: 1.2.0-rc.2
+  description: |
+    De Entitlement API wordt geïmplementeerd door de `Aanspraakmanager`, de `Licentieregistratie` en het `Leermiddelenportaal`.
+    De Entitlement API wordt gebruikt om de digitale levering van leermiddelen aan alle betrokken referentiecomponenten te regisseren.
+    De `Aanspraakmanager` is verantwoordelijk voor de consistentie en herleidbaarheid van alle transacties.
 
-    The Entitlement API is used to orchestrate the digital delivery of learning materials to all involved
-    reference components.
+    De `Aanspraakmanager` is de bron van entitlementinformatie en biedt GET-endpoints om de laatste stand op te vragen.
 
-    The `Aanspraakmanager` is responsible for the consistency and traceability of all transactions.
+    Entitlements worden verstuurd en ontvangen via meerdere asynchrone transacties.
+    De afnemende referentiecomponenten `Licentieregistratie` en `Leermiddelenportaal` moeten daarom endpoints implementeren om gegevens te ontvangen.
+    Daarnaast moet de `Aanspraakmanager` bevestigingsendpoints implementeren om bevestigingen van de afnemer te ontvangen dat entitlements zijn verwerkt.
 
+    Na toestemming (consent) van de school kan een `Leermiddelendashboard` informatie over entitlements opvragen bij de `Aanspraakmanager`. Het `Leermiddelendashboard` gebruikt daarvoor de GET-endpoints van de `Aanspraakmanager`.
 
-    The Aanspraakmanager is the source of Entitlement information and provides GET endpoints to receive
-    the latest state.
+    Ook de `Bestelomgeving leermiddelen` kan informatie opvragen bij de `Aanspraakmanager`. Zo kan de `Bestelomgeving leermiddelen` bestellers ondersteunen.
 
+    **Procesafspraken.** Het gedrag van verzender en ontvanger in de asynchrone uitwisseling (event mediator en event processor) is vastgelegd onder [Transactiepatronen](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/1966128) en staat los van de versie van deze API.
 
-    Entitlements are send and received via several asynchronous transactions.
+    **Statuscodes Entitlement API (40xx)**
 
-    Therefore the consuming reference components `Licentieregistratie`, and `Leermiddelenportaal` need
-    to implement endpoints to receive data.
-
-    Moreover the `Aanspraakmanager` needs to implement confirmation endpoints to receive confirmations
-    from the consumer that entitlements have been processed.
-
-
-    After consent by the School, a `Leermiddelendashboard` is able to request information about entitlements
-    from the `Aanspraakmanager`. The `Leermiddelendashboard` uses the GET endpoints provided by the `Aanspraakmanager`.
-
-
-    The `Bestelomgeving leermiddelen` is also able to request information from the `Aanspraakmanager`.
-    This allows the `Bestelomgeving leermiddelen` to provide support to buyers.
-
-    '
+      * `4001` - entitlementReferenceId missing: entitlementReferenceId ontbreekt.
+      * `4002` - entitlementReferenceId unknown: Het entitlementReferenceId is onbekend.
+      * `4003` - entitlementReferenceId already used: Het entitlementReferenceId is al eerder gebruikt.
+      * `4004` - entitlementReceiveId missing: Het entitlementReceiveId ontbreekt.
+      * `4005` - entitlementReceiveId already used: Het entitlementReceiveId is al eerder gebruikt.
+      * `4011` - entitlementId unknown: Het entitlementId is onbekend.
+      * `4012` - deliveryOrderId missing: Specificatie van deliveryOrder ontbreekt.
+      * `4013` - deliveryOrderId unknown: Het deliveryOrderId is onbekend.
+      * `4021` - productId missing: Specificatie van Product ontbreekt.
+      * `4022` - productId unknown: Gespecificeerd Product onbekend bij Ontvanger.
+      * `4023` - Product not yet for sale: Gespecificeerd Product is nog niet in de verkoop.
+      * `4024` - Product not available: Gespecificeerd Product is niet beschikbaar.
+      * `4025` - Product no longer for sale: Gespecificeerd Product is niet langer in de verkoop.
+      * `4031` - School missing: Onderwijsorganisatie is niet gespecificeerd.
+      * `4032` - School unknown: Gespecificeerde Onderwijsorganisatie is niet bekend bij Ontvanger.
+      * `4033` - User missing: Specificatie van entitlees of activatiecodes niet volledig.
+      * `4034` - User unknown: Gespecificeerde entitlees zijn niet bekend bij Ontvanger.
+      * `4041` - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie.
+      * `4042` - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.
+      * `4051` - startDate before firstPublishedDate: Gespecificeerde startdatum van de activatieperiode ligt voor de datum dat het product op de markt verschijnt.
+      * `4061` - Entitlement is licensed: Indien een Aanspraakmanager een aanspraak wil annuleren dan mag er geen licentie geregistreerd zijn op de aanspraak.
+      * `4071` - activationCode unknown: Gespecificeerde activatiecode is onbekend bij de ontvangende Licentieregistratie.
+      * `4072` - activationCode already used: Gespecificeerde activatiecode is reeds gebruikt voor een aanspraak.
+      * `4073` - activationCode revoked: Gespecificeerde activatiecode is ingetrokken.
   x-afkorting: ENT
   x-status: release-candidate
   x-beheer: Werkgroep Verwerven en in gebruik nemen
@@ -50,32 +63,21 @@ info:
 components:
   schemas:
     schemaVersion:
-      description: 'Schema version of this API using semantic versioning 2.0.0.
-
-        The API version number is communicated in the header.
-
-        The major version is communicated in the URI.
-
-        For more information see the [Edu-V versioning guidelines](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
-
-        '
+      description: |-
+        Schemaversie van deze API volgens semantic versioning 2.0.0.
+        Het versienummer van de API wordt in de header meegegeven.
+        De majorversie staat in de URI.
+        Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 1.2.0-rc.1
+      default: 1.2.0-rc.2
     EntitlementRequest:
       title: EntitlementRequest
-      description: 'A new or updated Entitlement is send from the `Aanspraakmanager` to the `Licentieregistratie`,
-        and `Leermiddelenportaal`.
+      description: |-
+        Een nieuw of gewijzigd entitlement wordt van de `Aanspraakmanager` naar de `Licentieregistratie` en het `Leermiddelenportaal` gestuurd.
+        In een aantal gevallen stuurt de `Licentieregistratie` of het `Leermiddelenportaal` een EntitlementConfirmation om dit bericht te bevestigen.
 
-        In some cases the `Licentieregistratie` or `Leermiddelenportaal` will send an EntitlementConfirmation
-        to confirm this message.
-
-
-        The Entitlement is always send as latest status. Many fields cannot be changed after initial "entitled"
-        status. just the state can change or quantity be lowered.
-
-        The request should always be processed once, the entitlementReferenceId is unique.
-
-        '
+        Het Entitlement wordt altijd verstuurd met de laatste status. Alleen de status kan wijzigen; andere waarden mogen niet gewijzigd worden, ook niet om fouten te herstellen. Een onjuist Entitlement wordt geannuleerd en er wordt een nieuw Entitlement verstuurd.
+        Het verzoek behoort altijd één keer verwerkt te worden; het entitlementReferenceId is uniek.
       type: object
       x-tags:
       - Entitlement
@@ -89,19 +91,15 @@ components:
       properties:
         entitlementReferenceId:
           type: string
-          description: 'Unique entitlementReferenceId for this request.
-
-            This referenceId is used by the Event Mediator of the `Aanspraakmanager` to match the EntitlementConfirmation
-            confirmation message(s) send by the `Licentieregistratie` and/or the `Leermiddelenportaal`.
-
-            If a party receives another request with the same entitlementReferenceId value, the receiving
-            party should not process the request again. It should send the confirmation again.
-
-            '
+          description: |-
+            Referentienummer voor het versturen van de aanspraak, uniek voor dit verzoek.
+            De event mediator van de `Aanspraakmanager` gebruikt dit referenceId om de bevestigingsberichten EntitlementConfirmation van de `Licentieregistratie` en/of het `Leermiddelenportaal` te koppelen.
+            Ontvangt een partij nog een verzoek met hetzelfde entitlementReferenceId, dan behoort de ontvangende partij het verzoek niet opnieuw te verwerken. Zij behoort de bevestiging opnieuw te sturen.
           format: uuid
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b73
-          x-vullingsregel: Dit nummer wordt gebruikt door de event mediator om een logboek bij te houden
-            van verzonden en ontvangen meldingen en terugmeldingen met betrekking tot een unieke entitlementId.
+          x-vullingsregel: Dit nummer wordt gebruikt door de event mediator om een logboek bij te
+            houden van verzonden en ontvangen meldingen en terugmeldingen met betrekking tot een
+            unieke entitlementId.
         entitlement:
           $ref: '#/components/schemas/Entitlement'
       required:
@@ -109,59 +107,29 @@ components:
       - entitlement
     EntitlementConfirmation:
       title: EntitlementConfirmation
-      description: 'The confirmation that is send back when the `Aanspraakmanager` sends an EntitlementRequest
-        message to the `Licentieregistratie` or the `Leermiddelenportaal`.
+      description: |-
+        De bevestiging die wordt teruggestuurd als de `Aanspraakmanager` een EntitlementRequest-bericht naar de `Licentieregistratie` of het `Leermiddelenportaal` stuurt.
 
+        De bevestiging is niet altijd nodig, alleen in de volgende situaties:
 
-        The confirmation is not always needed, only in the following situations:
+        Bevestigingen door de `Licentieregistratie`:
+        - entitlementStatus is created en verstuurd naar de `Licentieregistratie`: de `Licentieregistratie` stuurt een bevestiging met newEntitlementStatus entitled
+        - entitlementStatus is cancelled en verstuurd naar de `Licentieregistratie`: de `Licentieregistratie` stuurt een bevestiging met newEntitlementStatus cancelled
+        - entitlementStatus is blocked en verstuurd naar de `Licentieregistratie`: de `Licentieregistratie` stuurt een bevestiging met newEntitlementStatus blocked
 
+        Bevestigingen door het `Leermiddelenportaal` worden bepaald door de entitlementStatus, niet door de urlStatus.
+        De entitlementStatus wordt gezet door de `Aanspraakmanager`. De urlStatus hoort bij het `Leermiddelenportaal` en wordt alleen teruggemeld via newUrlStatus.
+        Elk Entitlement-verzoek bevat de laatste stand van het entitlement. Het `Leermiddelenportaal` verwerkt het als die stand, niet als een stap in een verplichte volgorde.
+        - entitlementStatus is entitled of licensed en verstuurd naar het `Leermiddelenportaal`: het `Leermiddelenportaal` stuurt een bevestiging met newUrlStatus processed, of initialized als de toegangslink nog niet is geplaatst. Een latere wijziging van de urlStatus wordt gemeld met de bevestiging van het volgende Entitlement-verzoek.
+        - entitlementStatus is cancelled en verstuurd naar het `Leermiddelenportaal`: het `Leermiddelenportaal` stuurt een bevestiging met newUrlStatus cancelled
+        - entitlementStatus is blocked en verstuurd naar het `Leermiddelenportaal`: het `Leermiddelenportaal` stuurt een bevestiging met newUrlStatus blocked
 
-        Confirmations by `Licentieregistratie`:
+        Het entitlementReferenceId en entitlementId worden teruggestuurd naar de `Aanspraakmanager`, met een nieuw entitlementReceiveId.
 
-        - entitlementStatus is created and send to `Licentieregistratie`: `Licentieregistratie` sends
-        a confirmation with the newEntitlementStatus entitled
+        Verzoeken worden maar één keer afgehandeld. Wordt een verzoek met hetzelfde entitlementReferenceId ontvangen, dan wordt het alleen de eerste keer verwerkt.
+        De bevestiging mag meerdere keren verstuurd worden, maar altijd met hetzelfde entitlementReceiveId. Zo kan de `Aanspraakmanager` controleren dat het antwoord maar één keer verwerkt wordt.
 
-        - entitlementStatus is cancelled and send to `Licentieregistratie`: `Licentieregistratie` sends
-        a confirmation with the newEntitlementStatus cancelled
-
-        - entitlementStatus is blocked and send to `Licentieregistratie`: `Licentieregistratie` sends
-        a confirmation with the newEntitlementStatus blocked
-
-
-        Confirmations by `Leermiddelenportaal` are triggered by the entitlementStatus, not by the urlStatus.
-
-        The entitlementStatus is set by the `Aanspraakmanager`. The urlStatus belongs to the `Leermiddelenportaal`
-        and is only reported back via newUrlStatus.
-
-        Every Entitlement request contains the latest state of the Entitlement. The `Leermiddelenportaal`
-        processes it as that state, not as a step in a mandatory sequence.
-
-        - entitlementStatus is entitled or licensed and sent to `Leermiddelenportaal`: `Leermiddelenportaal`
-        sends a confirmation with the newUrlStatus processed, or initialized when the access link is not
-        placed yet. A later change of the urlStatus is reported with the confirmation of the next Entitlement
-        request.
-
-        - entitlementStatus is cancelled and sent to `Leermiddelenportaal`: `Leermiddelenportaal` sends
-        a confirmation with the newUrlStatus cancelled
-
-        - entitlementStatus is blocked and sent to `Leermiddelenportaal`: `Leermiddelenportaal` sends
-        a confirmation with the newUrlStatus blocked
-
-
-        The entitlementReferenceId, entitlementId are echoed back to the `Aanspraakmanager`, with a new
-        entitlementReceiveId.
-
-
-        Requests are only handled once. If a request with a similar entitlementReferenceId is received,
-        the processing is only done the first time.
-
-        The confirmation may be send multiple times, but always with the same entitlementReceiveId. In
-        this way the `Aanspraakmanager` can validate that the response is processed only once.
-
-
-        Functional status codes and messages are described in the Documentation.
-
-        '
+        Functionele statuscodes en -meldingen staan beschreven in de documentatie.
       type: object
       x-tags:
       - Entitlement
@@ -172,63 +140,56 @@ components:
       properties:
         entitlementReferenceId:
           type: string
-          description: The entitlementReferenceId that was send by the `Aanspraakmanager` as part of the
-            Entitlement request
+          description: 'De referentie van de `Aanspraakmanager` waarop dit bevestigingsbericht een antwoord
+            is: het entitlementReferenceId uit het Entitlement-verzoek.'
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b73
         entitlementReceiveId:
           type: string
-          description: A reference to this confirmation message send by the `Licentieregistratie` or the
-            `Leermiddelenportaal` to the `Aanspraakmanager`.
+          description: De referentie van de `Licentieregistratie` of het `Leermiddelenportaal` voor
+            dit bevestigingsbericht aan de `Aanspraakmanager`.
           x-voorbeeld: 3437e98f-855d-4f29-9092-7ba311228920
         entitlementId:
           type: string
-          description: The entitlementId which was part of the Entitlement request send by the `Aanspraakmanager`.
+          description: Verwijzing naar de unieke identifier van de aanspraak, zoals meegestuurd in
+            het Entitlement-verzoek van de `Aanspraakmanager`.
           format: uuid
           x-voorbeeld: 24e39454-5360-4ba4-819f-03e59b8dd679
         productId:
           type: string
-          description: The productId which was part of the Entitlement request send by the `Aanspraakmanager`
+          description: Verwijzing naar de unieke identifier van het leermiddel, zoals meegestuurd in
+            het Entitlement-verzoek van de `Aanspraakmanager`.
           x-voorbeeld: '8717927130834'
         processedTimestamp:
           type: string
-          description: 'The moment that the Entitlement request was processed by the `Licentieregistratie`
-            or the `Leermiddelenportaal` and the change became effective.
+          description: |-
+            Tijdstip waarop het Entitlement-verzoek is verwerkt door de `Licentieregistratie` of het `Leermiddelenportaal` en de wijziging van kracht werd.
+            Omdat verzoeken en bevestigingen asynchroon worden verstuurd, is dit niet het moment waarop de `Licentieregistratie` of het `Leermiddelenportaal` het bevestigingsbericht naar de `Aanspraakmanager` stuurde.
 
-            As requests and confirmation messages are send asynchronous, this is not the moment the confirmation
-            message was send by the `Licentieregistratie` or the `Leermiddelenportaal` to the `Aanspraakmanager`.
-
-
-            Format: Conform openapi in ZULU time as specified in RFC 3339, section 5.6
-
-            '
+            Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)
           format: date-time
           example: '2017-07-21T17:32:28Z'
         newEntitlementStatus:
           type: string
-          description: "Confirmation of the proposed status. \nExample: as a reply to a created status\
-            \ in an Entitlement request, a `Licentieregistratie` can reply with an entitled status to\
-            \ the `Aanspraakmanager`.\n"
+          description: |-
+            De nieuwe status van de aanspraak: bevestiging van de voorgestelde status.
+            Voorbeeld: als antwoord op de status created in een Entitlement-verzoek kan een `Licentieregistratie` de status entitled terugsturen aan de `Aanspraakmanager`.
           enum:
           - created
           - entitled
           - licensed
           - cancelled
           - blocked
-          x-vullingsregel: De Licentieregistratie antwoordt via dit veld naar de Aanspraakmanager met
-            een nieuwe status indien de verwerking succesvol was.
+          x-vullingsregel: De Licentieregistratie antwoordt via dit veld naar de Aanspraakmanager
+            met een nieuwe status indien de verwerking succesvol was.
         newUrlStatus:
           type: object
-          description: 'Confirmation of the processing of the request. The `Leermiddelenportaal` always
-            reports its current urlStatus.
-
-            Example: as a reply to an entitled status in an Entitlement request, the `Leermiddelenportaal`
-            application can reply with a processed status to the `Aanspraakmanager`.
-
-            '
+          description: |-
+            De nieuwe status in het proces van plaatsen van toegangslinks door het `Leermiddelenportaal`: bevestiging van de verwerking van het verzoek. Het `Leermiddelenportaal` meldt altijd zijn actuele urlStatus.
+            Voorbeeld: als antwoord op de status entitled in een Entitlement-verzoek kan de `Leermiddelenportaal`-applicatie de status processed terugsturen aan de `Aanspraakmanager`.
           properties:
             portal:
               type: string
-              description: Identifier of the `Leermiddelenportaal` application.
+              description: Identifier van de `Leermiddelenportaal`-applicatie.
             urlStatus:
               type: string
               enum:
@@ -237,61 +198,24 @@ components:
               - cancelled
               - blocked
               - expired
-          x-vullingsregel: Het Leermiddelenportaal antwoordt via dit veld naar de Aanspraakmanager met
-            een nieuwe status indien de verwerking succesvol was.
+          x-vullingsregel: Het Leermiddelenportaal antwoordt via dit veld naar de Aanspraakmanager
+            met een nieuwe status indien de verwerking succesvol was.
         success:
           type: boolean
-          description: 'Boolean indicating the Entitlement request was processed successfully.
-
-            When the `Licentieregistratie` disagrees with a certain change (i.e. cancelled) a false will
-            be returned, along with a status code and a status message.
-
-            '
+          description: |-
+            Indicatie of het Entitlement-verzoek succesvol is verwerkt.
+            Is de `Licentieregistratie` het niet eens met een wijziging (bijvoorbeeld cancelled), dan wordt false teruggegeven, samen met een statuscode en een statusmelding.
           x-vullingsregel: False indien de Ontvanger niet akkoord is of er een fout is opgetreden.
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nEntitlement API (40xx):\n  * `4001` - entitlementReferenceId missing:\
-            \ entitlementReferenceId ontbreekt.\n  * `4002` - entitlementReferenceId unknown: Het entitlementReferenceId\
-            \ is onbekend.\n  * `4003` - entitlementReferenceId already used: Het entitlementReferenceId\
-            \ is al eerder gebruikt.\n  * `4004` - entitlementReceiveId missing: Het entitlementReceiveId\
-            \ ontbreekt.\n  * `4005` - entitlementReceiveId already used: Het entitlementReceiveId is\
-            \ al eerder gebruikt.\n  * `4011` - entitlementId unknown: Het entitlementId is onbekend.\n\
-            \  * `4012` - deliveryOrderId missing: Specificatie van deliveryOrder ontbreekt.\n  * `4013`\
-            \ - deliveryOrderId unknown: Het deliveryOrderId is onbekend.\n  * `4021` - productId missing:\
-            \ Specificatie van Product ontbreekt.\n  * `4022` - productId unknown: Gespecificeerd Product\
-            \ onbekend bij Ontvanger.\n  * `4023` - Product not yet for sale: Gespecificeerd Product is\
-            \ nog niet in de verkoop.\n  * `4024` - Product not available: Gespecificeerd Product is niet\
-            \ beschikbaar.\n  * `4025` - Product no longer for sale: Gespecificeerd Product is niet langer\
-            \ in de verkoop.\n  * `4031` - School missing: Onderwijsorganisatie is niet gespecificeerd.\n\
-            \  * `4032` - School unknown: Gespecificeerde Onderwijsorganisatie is niet bekend bij Ontvanger.\n\
-            \  * `4033` - User missing: Specificatie van entitlees of activatiecodes niet volledig.\n\
-            \  * `4034` - User unknown: Gespecificeerde entitlees zijn niet bekend bij Ontvanger.\n  *\
-            \ `4041` - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie.\n\
-            \  * `4042` - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken\
-            \ tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.\n\
-            \  * `4051` - startDate before firstPublishedDate: Gespecificeerde startdatum van de activatieperiode\
-            \ ligt voor de datum dat het product op de markt verschijnt.\n  * `4061` - Entitlement is\
-            \ licensed: Indien een Aanspraakmanager een aanspraak wil annuleren dan mag er geen licentie\
-            \ geregistreerd zijn op de aanspraak.\n  * `4071` - activationCode unknown: Gespecificeerde\
-            \ activatiecode is onbekend bij de ontvangende Licentieregistratie.\n  * `4072` - activationCode\
-            \ already used: Gespecificeerde activatiecode is reeds gebruikt voor een aanspraak.\n  * `4073`\
-            \ - activationCode revoked: Gespecificeerde activatiecode is ingetrokken."
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
+            zie de beschrijving van deze API.'
           x-voorbeeld: 0
           x-vullingsregel: Zie status en foutcodes.
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
           x-vullingsregel: Zie status en foutcodes.
       required:
       - entitlementReferenceId
@@ -303,8 +227,9 @@ components:
       - status
     Entitlement:
       title: Entitlement
-      description: The core object that expresses information about a product that is entitled by the
-        `Aanspraakmanager` to a specified user or a user in possession of a specified activation code.
+      description: Het kernobject met informatie over een leermiddel dat de `Aanspraakmanager`
+        toekent aan een opgegeven gebruiker of aan een gebruiker die een opgegeven activatiecode
+        bezit.
       type: object
       x-tags:
       - Entitlement
@@ -326,81 +251,59 @@ components:
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         deliveryOrderId:
           type: string
-          description: The deliveryOrderId which was part of the DeliveryOrder request send by the `Bestelomgeving
-            leermiddelen` to the `Aanspraakmanager`.
+          description: Unieke identifier van de leveringsorder waartoe het entitlement behoort,
+            zoals meegestuurd in het DeliveryOrder-verzoek van de `Bestelomgeving leermiddelen` aan
+            de `Aanspraakmanager`.
           format: uuid
           x-voorbeeld: 24e39454-5360-4ba4-819f-03e59b8dd679
-          x-vullingsregel: Waarde mag niet gewijzigd worden. Alleen optioneel als deliveryType school-admin
-            is.
+          x-vullingsregel: Waarde mag niet gewijzigd worden. Alleen optioneel als deliveryType
+            school-admin is.
         contractId:
           type: string
-          description: 'An optional unique identifier for a contract between the supplier that is responsible
-            for the `Bestelomgeving leermiddelen` and the supplier of the learning materials.
-
-            The DeliveryOrder should be handled according to the business rules of the contract.''
-
-            '
+          description: |-
+            Optionele unieke identifier van een contract tussen de leverancier van het leermiddel en de leverancier die de verwerving verzorgt (de `Bestelomgeving leermiddelen`).
+            De leveringsorder behoort afgehandeld te worden volgens de afspraken van het contract.
           x-voorbeeld: 2022-12-v1
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         productId:
           type: string
-          description: Unique identifier of a Product. The productId can be retrieved from the Catalogue
-            API of supplier of the learning materials.
+          description: Referentie naar de productbeschrijving van het leermiddel. Het productId is
+            op te halen uit de Catalogue API van de leverancier van het leermiddel.
           x-voorbeeld: '8717927130834'
-          x-vullingsregel: Een aanspraak verwijst naar exact 1 productbeschrijving. Waarde mag niet gewijzigd
-            worden.
+          x-vullingsregel: Een aanspraak verwijst naar exact 1 productbeschrijving. Waarde mag niet
+            gewijzigd worden.
         startDate:
           type: string
-          description: 'Date from which the product can be activated by the Entitlee(s). The startDate
-            marks the start of the activation period.
+          description: |-
+            Datum vanaf wanneer het leermiddel door de gebruiker(s) met de aanspraak in gebruik genomen kan worden. Dit is de start van de activatieperiode.
 
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           example: '2021-08-22'
           x-voorbeeld: '2022-08-01'
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         activationUntilDate:
           type: string
-          description: 'Date on which the product can no longer be activated by the Entitlee(s).
+          description: |-
+            Datum waarop het leermiddel niet meer door de gebruiker(s) met de aanspraak geactiveerd kan worden. Hierna is de activatieperiode verlopen.
+            Dit betekent niet dat gebruikers die het leermiddel tijdens de activatieperiode hebben geactiveerd, het niet meer kunnen gebruiken.
 
-            The activationUntilDate marks the end of the activation period.
-
-            This does not imply the product can not be used by Licensees who have activated the product
-            during the activation period.
-
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2023-07-31'
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         expirationDate:
           type: string
-          description: 'ExpirationDate a `Leermiddelenportaal` can use to maintain access links to the
-            Product in the Learning Material Lists of Students or Employees.
+          description: |-
+            De expirationDate die het `Leermiddelenportaal` kan hanteren bij het beheren van toegangslinks naar het leermiddel in de leermiddelenlijsten van onderwijsdeelnemers of onderwijsmedewerkers.
+            In het eerste bericht wordt dit veld gevuld met een minExpirationDate die de `Aanspraakmanager` bepaalt op basis van de productinformatie uit de Catalogue API.
 
-            An initially set minExpirationDate is calculated by the `Aanspraakmanager` based on info from
-            the Product retrieved from the Catalogue API.
+            Ontvangt de `Aanspraakmanager` via de Usage API een InitialActivation-bericht over dit entitlement van de `Licentieregistratie`, dan kan de expirationDate worden bijgewerkt.
+            Het InitialActivation-bericht kan een nieuwe expirationDate bevatten. In dat geval overschrijft deze nieuwe expirationDate de eerder bepaalde minExpirationDate.
+            Dit start het proces in de `Aanspraakmanager` om het bijgewerkte entitlement uit te wisselen met het `Leermiddelenportaal`. Het `Leermiddelenportaal` meldt zijn urlStatus terug via newUrlStatus.
 
-
-            If the `Aanspraakmanager` receives an InitialActivation message regarding this Entitlement
-            from the `Licentieregistratie` via the Usage API, the expirationDate could be updated.
-
-            The InitialActivation message could include an updated expirationDate. In that case this new
-            expirationDate overwrites the initially set minExpirationDate.
-
-            This triggers the process within the `Aanspraakmanager` to exchange the updated entitlement
-            with the `Leermiddelenportaal`. The `Leermiddelenportaal` reports its urlStatus back via newUrlStatus.
-
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2023-07-31'
@@ -419,23 +322,18 @@ components:
             '
         endDate:
           type: string
-          description: 'Date this Entitlement was blocked or cancelled. Mandatory field when the status
-            changes to Cancelled or Blocked.
+          description: |-
+            Datum waarop de aanspraak is geannuleerd of geblokkeerd. Verplicht zodra de status wijzigt naar cancelled of blocked.
 
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           x-voorbeeld: '2022-09-28'
-          x-vullingsregel: De endDate wordt gevuld zodra de status wijzigt naar cancelled of blocked.
-            Waarde mag niet gewijzigd worden.
+          x-vullingsregel: De endDate wordt gevuld zodra de status wijzigt naar cancelled of
+            blocked. Waarde mag niet gewijzigd worden.
         entitlementType:
           type: string
-          description: 'The entitlement type specifies if a student, employee or a user with an activation
-            code can activate and license the product.
-
-            '
+          description: 'Het type aanspraak beschrijft op welke wijze een individu een aanspraak kan activeren.
+            Dit kan met behulp van een ID of een activatiecode en al dan niet vanuit een onderwijsorganisatie.'
           enum:
           - school-student
           - school-employee
@@ -447,7 +345,7 @@ components:
           $ref: '#/components/schemas/EntitlementSpecification'
         entitlementStatus:
           type: string
-          description: The status of the entitlement.
+          description: De status waarin de aanspraak zich bevindt.
           enum:
           - created
           - entitled
@@ -460,20 +358,18 @@ components:
           type: array
           items:
             type: object
-            description: The status of the accessUrl at the `Leermiddelenportaal` application.
+            description: De status waarin de plaatsing van de toegangslink (accessUrl) bij een
+              `Leermiddelenportaal`-applicatie zich bevindt.
             properties:
               portal:
                 type: string
-                description: Identifier of the `Leermiddelenportaal` application.
+                description: De identifier van de `Leermiddelenportaal`-applicatie waar de
+                  toegangslink geplaatst is of dient te worden.
               urlStatus:
                 type: string
-                description: 'The status of the accessUrl at the `Leermiddelenportaal` application, as
-                  last reported by that `Leermiddelenportaal` via newUrlStatus.
-
-                  The `Aanspraakmanager` does not set this status itself. Until the first confirmation
-                  of the `Leermiddelenportaal` it remains uninitialized.
-
-                  '
+                description: |-
+                  De status waarin de plaatsing van de toegangslink bij de `Leermiddelenportaal`-applicatie zich bevindt, zoals het laatst gemeld door dat `Leermiddelenportaal` via newUrlStatus.
+                  De `Aanspraakmanager` zet deze status niet zelf. Tot de eerste bevestiging van het `Leermiddelenportaal` blijft deze uninitialized.
                 enum:
                 - uninitialized
                 - initialized
@@ -484,14 +380,14 @@ components:
           x-vullingsregel: De toegangslink kan bij meerdere portalen geplaatst zijn of worden.
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: Conform openapi
-            in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd,
+            zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format: Conform openapi
-            in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens
+            OpenAPI in ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -516,26 +412,20 @@ components:
         - endDate
     SchoolReference:
       title: SchoolReference
-      description: A reference to a School organisation.
+      description: Referentie naar een onderwijsorganisatie (school).
       type: object
       properties:
         organisationMasterIdentifier:
           type: string
-          description: 'The primary identifier for a School. For Schools the `OnderwijsaanbiederId` is
-            used.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            De primaire identifier van een school. Voor scholen wordt de `OnderwijsaanbiederId` gebruikt.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           example: 104A158
         organisationIds:
           type: array
-          description: 'A secondary identifier for the School. This value is used whenever the primary
-            identifier is not available.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           items:
             type: object
             properties:
@@ -552,30 +442,29 @@ components:
             - organisationId
             - organisationIdType
       if:
-        required:
-        - organisationMasterIdentifier
-      then:
         not:
           required:
-          - organisationIds
-      else:
+          - organisationMasterIdentifier
+      then:
         required:
         - organisationIds
     CustomerReference:
       title: CustomerReference
-      description: Information about an B2C Customer who acquired the product.
+      description: Informatie over een particulier die het leermiddel heeft verworven.
       type: object
       x-tags:
       - DeliveryOrder
       properties:
         displayName:
           type: string
-          description: The name of the Customer.
+          description: De naam van de klant.
         email:
           type: string
-          description: The email address of the Customer.
+          description: Het e-mailadres van de klant.
     EntitlementSpecification:
       title: EntitlementSpecification
+      description: Specificatie van de waarden behorende bij het type aanspraak. Een bericht voldoet
+        aan minstens één van de varianten.
       x-tags:
       - Entitlement
       x-toelichting: 'De entitlementSpecification bevat de verplichte specificatie die hoort bij het gekozen
@@ -584,7 +473,7 @@ components:
         een gebruikersreferentie, en voor customer-activationcode alleen een activatiecode.
 
         '
-      oneOf:
+      anyOf:
       - $ref: '#/components/schemas/EntitlementSchoolStudent'
       - $ref: '#/components/schemas/EntitlementSchoolEmployee'
       - $ref: '#/components/schemas/EntitlementSchoolActivationCode'
@@ -592,7 +481,8 @@ components:
       - $ref: '#/components/schemas/EntitlementCustomerActivationCode'
     EntitlementSchoolStudent:
       title: EntitleeSchoolStudent
-      description: The specified student at the school is allowed to activate and license the product.
+      description: De opgegeven onderwijsdeelnemer van de school mag het leermiddel activeren en
+        licenseren.
       type: object
       x-toelichting: 'Van toepassing wanneer de gespecificeerde onderwijsdeelnemer vanuit de gespecificeerde
         onderwijsorganisatie het leermiddel in gebruik gaat nemen.
@@ -603,7 +493,8 @@ components:
           school:
             organisationMasterIdentifier: 104A158
           student:
-            userMasterIdentifier: https://ketenid.nl/201703/1a5c9c7203901866532c2d72ce056e1d29cacc70836fe2bc3a517f3f9a53eed3d77ef370ad6dcf80b3f34ced1c547c7d2e679e8e47002355f938213b3656b206
+            userMasterIdentifier:
+              https://ketenid.nl/201703/1a5c9c7203901866532c2d72ce056e1d29cacc70836fe2bc3a517f3f9a53eed3d77ef370ad6dcf80b3f34ced1c547c7d2e679e8e47002355f938213b3656b206
       properties:
         school:
           $ref: '#/components/schemas/SchoolReference'
@@ -614,7 +505,8 @@ components:
       - student
     EntitlementSchoolEmployee:
       title: EntitleeSchoolEmployee
-      description: The specified employee at the school is allowed to activate and license the product.
+      description: De opgegeven onderwijsmedewerker van de school mag het leermiddel activeren en
+        licenseren.
       type: object
       x-toelichting: 'Van toepassing wanneer de gespecificeerde onderwijsmedewerker vanuit de gespecificeerde
         onderwijsorganisatie het leermiddel in gebruik gaat nemen.
@@ -625,7 +517,8 @@ components:
           school:
             organisationMasterIdentifier: 104A158
           employee:
-            userMasterIdentifier: https://ketenid.nl/201703/1a5c9c7203901866532c2d72ce056e1d29cacc70836fe2bc3a517f3f9a53eed3d77ef370ad6dcf80b3f34ced1c547c7d2e679e8e47002355f938213b3656b206
+            userMasterIdentifier:
+              https://ketenid.nl/201703/1a5c9c7203901866532c2d72ce056e1d29cacc70836fe2bc3a517f3f9a53eed3d77ef370ad6dcf80b3f34ced1c547c7d2e679e8e47002355f938213b3656b206
       properties:
         school:
           $ref: '#/components/schemas/SchoolReference'
@@ -635,7 +528,8 @@ components:
       - school
     EntitlementSchoolActivationCode:
       title: EntitleeSchoolActivationCode
-      description: A user from a school is allowed to activate and license the product using the ActivationCode.
+      description: Een gebruiker van een school mag het leermiddel met de activatiecode activeren en
+        licenseren.
       type: object
       x-toelichting: 'Van toepassing wanneer een eindgebruiker vanuit de gespecificeerde onderwijsorganisatie
         het leermiddel in gebruik gaat nemen met de gespecificeerde en nog niet gebruikte activatiecode.
@@ -651,15 +545,15 @@ components:
           $ref: '#/components/schemas/SchoolReference'
         activationCode:
           type: string
-          description: The activation codes, the school can use to activate and license the product. Activation
-            codes can be requested from the `Licentieregistratie`
+          description: De activatiecodes waarmee de school het leermiddel kan activeren en
+            licenseren. Activatiecodes zijn aan te vragen bij de `Licentieregistratie`.
           example: XXXXX-XXXXX-XXXXX-XXXXX-XXXXY
       required:
       - school
       - activationCode
     EntitlementCustomerStudent:
       title: EntitleeCustomerStudent
-      description: The specified student is allowed to activate and license the product.
+      description: De opgegeven onderwijsdeelnemer mag het leermiddel activeren en licenseren.
       type: object
       x-toelichting: 'Van toepassing wanneer de gespecificeerde onderwijsdeelnemer (particulier, niet
         via een onderwijsorganisatie) het leermiddel in gebruik gaat nemen.
@@ -668,7 +562,8 @@ components:
       x-examples:
         example-1:
           student:
-            userMasterIdentifier: https://ketenid.nl/201703/1a5c9c7203901866532c2d72ce056e1d29cacc70836fe2bc3a517f3f9a53eed3d77ef370ad6dcf80b3f34ced1c547c7d2e679e8e47002355f938213b3656b206
+            userMasterIdentifier:
+              https://ketenid.nl/201703/1a5c9c7203901866532c2d72ce056e1d29cacc70836fe2bc3a517f3f9a53eed3d77ef370ad6dcf80b3f34ced1c547c7d2e679e8e47002355f938213b3656b206
       properties:
         student:
           $ref: '#/components/schemas/UserReference'
@@ -676,7 +571,7 @@ components:
       - student
     EntitlementCustomerActivationCode:
       title: EntitleeCustomerActivationCode
-      description: A user is allowed to activate and license the product using the ActivationCode.
+      description: Een gebruiker mag het leermiddel met de activatiecode activeren en licenseren.
       type: object
       x-toelichting: 'Van toepassing wanneer een eindgebruiker (particulier) het leermiddel in gebruik
         gaat nemen met de gespecificeerde en nog niet gebruikte activatiecode.
@@ -688,8 +583,8 @@ components:
       properties:
         activationCode:
           type: string
-          description: The activation codes, the school can use to activate and license the product. Activation
-            codes can be requested from the `Licentieregistratie`
+          description: De activatiecodes waarmee de school het leermiddel kan activeren en
+            licenseren. Activatiecodes zijn aan te vragen bij de `Licentieregistratie`.
           example: XXXXX-XXXXX-XXXXX-XXXXX-XXXXY
       required:
       - activationCode
@@ -699,25 +594,17 @@ components:
       properties:
         userMasterIdentifier:
           type: string
-          description: 'The primary identifier for a User.
-
-            For Students the ECK iD is used.
-
-            For Employees this value is empty. There is no primary identifier for Employees.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            De primaire identifier van een gebruiker.
+            Voor onderwijsdeelnemers wordt het ECK iD gebruikt.
+            Voor onderwijsmedewerkers is deze waarde leeg: er is geen primaire identifier voor onderwijsmedewerkers.
+            (userMasterIdentifier of userIds is verplicht)
         userIds:
           type: array
-          description: 'A secondary identifier for a User. This value is used whenever the primary identifier
-            is not available.
-
-            For Employees this value is mandatory.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            Voor onderwijsmedewerkers is deze waarde verplicht.
+            (userMasterIdentifier of userIds is verplicht)
           items:
             type: object
             properties:
@@ -744,95 +631,57 @@ components:
         - userIds
     StatusResponse:
       title: StatusResponse
-      description: Functional status code and status message.
+      description: Functionele statuscode en statusmelding.
       type: object
       properties:
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nEntitlement API (40xx):\n  * `4001` - entitlementReferenceId missing:\
-            \ entitlementReferenceId ontbreekt.\n  * `4002` - entitlementReferenceId unknown: Het entitlementReferenceId\
-            \ is onbekend.\n  * `4003` - entitlementReferenceId already used: Het entitlementReferenceId\
-            \ is al eerder gebruikt.\n  * `4004` - entitlementReceiveId missing: Het entitlementReceiveId\
-            \ ontbreekt.\n  * `4005` - entitlementReceiveId already used: Het entitlementReceiveId is\
-            \ al eerder gebruikt.\n  * `4011` - entitlementId unknown: Het entitlementId is onbekend.\n\
-            \  * `4012` - deliveryOrderId missing: Specificatie van deliveryOrder ontbreekt.\n  * `4013`\
-            \ - deliveryOrderId unknown: Het deliveryOrderId is onbekend.\n  * `4021` - productId missing:\
-            \ Specificatie van Product ontbreekt.\n  * `4022` - productId unknown: Gespecificeerd Product\
-            \ onbekend bij Ontvanger.\n  * `4023` - Product not yet for sale: Gespecificeerd Product is\
-            \ nog niet in de verkoop.\n  * `4024` - Product not available: Gespecificeerd Product is niet\
-            \ beschikbaar.\n  * `4025` - Product no longer for sale: Gespecificeerd Product is niet langer\
-            \ in de verkoop.\n  * `4031` - School missing: Onderwijsorganisatie is niet gespecificeerd.\n\
-            \  * `4032` - School unknown: Gespecificeerde Onderwijsorganisatie is niet bekend bij Ontvanger.\n\
-            \  * `4033` - User missing: Specificatie van entitlees of activatiecodes niet volledig.\n\
-            \  * `4034` - User unknown: Gespecificeerde entitlees zijn niet bekend bij Ontvanger.\n  *\
-            \ `4041` - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie.\n\
-            \  * `4042` - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken\
-            \ tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.\n\
-            \  * `4051` - startDate before firstPublishedDate: Gespecificeerde startdatum van de activatieperiode\
-            \ ligt voor de datum dat het product op de markt verschijnt.\n  * `4061` - Entitlement is\
-            \ licensed: Indien een Aanspraakmanager een aanspraak wil annuleren dan mag er geen licentie\
-            \ geregistreerd zijn op de aanspraak.\n  * `4071` - activationCode unknown: Gespecificeerde\
-            \ activatiecode is onbekend bij de ontvangende Licentieregistratie.\n  * `4072` - activationCode\
-            \ already used: Gespecificeerde activatiecode is reeds gebruikt voor een aanspraak.\n  * `4073`\
-            \ - activationCode revoked: Gespecificeerde activatiecode is ingetrokken."
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
+            zie de beschrijving van deze API.'
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
       required:
       - status
     DeliveryOrderEntitlements:
       title: DeliveryOrderEntitlements
-      description: 'This object reports all Entitlement information for a single DeliveryOrder.
-
-        '
+      description: 'Dit object bevat alle entitlementinformatie van één leveringsorder.'
       type: object
       x-tags:
       - Entitlement
       properties:
         deliveryOrderId:
           type: string
-          description: The deliveryOrderId which was part of the DeliveryOrder request send by the `Bestelomgeving
-            leermiddelen` to the `Aanspraakmanager`.
+          description: Het deliveryOrderId zoals meegestuurd in het DeliveryOrder-verzoek van de
+            `Bestelomgeving leermiddelen` aan de `Aanspraakmanager`.
           format: uuid
         contractId:
           type: string
-          description: An optional unique identifier for a contract between the supplier that is responsible
-            for the `Bestelomgeving leermiddelen` and the supplier of the learning materials.
+          description: Optionele unieke identifier van een contract tussen de leverancier van het
+            leermiddel en de leverancier die de verwerving verzorgt (de `Bestelomgeving
+            leermiddelen`).
         totalQuantity:
           type: integer
-          description: 'Total quantity as specified in the DeliveryOrder received from the `Bestelomgeving
-            leermiddelen`.
-
-            '
+          description: 'Totaal aantal zoals opgegeven in de leveringsorder van de `Bestelomgeving leermiddelen`.'
         totalCreated:
           type: integer
-          description: Total number of entitlements that are created.
+          description: Het aantal entitlements met de status created.
         totalEntitled:
           type: integer
-          description: Total number of entitlements that are entitled to users.
+          description: Het aantal entitlements met de status entitled.
         totalLicensed:
           type: integer
-          description: Total number of entitlements that are licensed to users.
+          description: Het aantal entitlements met de status licensed.
         totalCancelled:
           type: integer
-          description: Total number of entitlements that are cancelled for users.
+          description: Het aantal entitlements met de status cancelled.
         totalBlocked:
           type: integer
-          description: Total number of entitlements that are blocked for users.
+          description: Het aantal entitlements met de status blocked.
         entitlements:
           type: array
-          description: An array of all entitlements for this deliveryOrder.
+          description: Een array met alle entitlements van deze leveringsorder.
           items:
             $ref: '#/components/schemas/Entitlement'
       required:
@@ -840,10 +689,8 @@ components:
       - entitlements
     EntitlementProduct:
       title: EntitlementProduct
-      description: 'This object describes the Product information a `Leermiddelenportaal` can use to display
-        accessUrls to a User.
-
-        '
+      description: 'Dit object beschrijft de productinformatie die een `Leermiddelenportaal` kan gebruiken
+        om toegangslinks (accessUrls) aan een gebruiker te tonen.'
       type: object
       x-tags:
       - Entitlement
@@ -859,12 +706,12 @@ components:
           example: 24e39454-5360-4ba4-819f-03e59b8dd679
         productId:
           type: string
-          description: Unique identifier of a Product. The productId can be retrieved from the Catalogue
-            API of supplier of the learning materials.
+          description: Referentie naar de productbeschrijving van het leermiddel. Het productId is
+            op te halen uit de Catalogue API van de leverancier van het leermiddel.
           x-voorbeeld: '8717927130834'
         entitlementStatus:
           type: string
-          description: The status of the entitlement.
+          description: De status waarin de aanspraak zich bevindt.
           enum:
           - created
           - entitled
@@ -874,56 +721,36 @@ components:
           x-vullingsregel: Status wordt toegekend conform de levenscyclus van de Aanspraak.
         startDate:
           type: string
-          description: 'Date from which the product can be activated by the Entitlee(s). The startDate
-            marks the start of the activation period.
+          description: |-
+            Datum vanaf wanneer het leermiddel door de gebruiker(s) met de aanspraak in gebruik genomen kan worden. Dit is de start van de activatieperiode.
 
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           example: '2021-08-22'
           x-voorbeeld: '2022-08-01'
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         activationUntilDate:
           type: string
-          description: 'Date on which the product can no longer be activated by the Entitlee(s).
+          description: |-
+            Datum waarop het leermiddel niet meer door de gebruiker(s) met de aanspraak geactiveerd kan worden. Hierna is de activatieperiode verlopen.
+            Dit betekent niet dat gebruikers die het leermiddel tijdens de activatieperiode hebben geactiveerd, het niet meer kunnen gebruiken.
 
-            The activationUntilDate marks the end of the activation period.
-
-            This does not imply the product can not be used by Licensees who have activated the product
-            during the activation period.
-
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2023-07-31'
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         expirationDate:
           type: string
-          description: 'ExpirationDate a `Leermiddelenportaal` can use to maintain access links to the
-            Product in the Learning Material Lists of Students or Employees.
+          description: |-
+            De expirationDate die het `Leermiddelenportaal` kan hanteren bij het beheren van toegangslinks naar het leermiddel in de leermiddelenlijsten van onderwijsdeelnemers of onderwijsmedewerkers.
+            In het eerste bericht wordt dit veld gevuld met een minExpirationDate die de `Aanspraakmanager` bepaalt op basis van de productinformatie uit de Catalogue API.
 
-            An initially set minExpirationDate is calculated by the `Aanspraakmanager` based on info from
-            the Product retrieved from the Catalogue API.
+            Ontvangt de `Aanspraakmanager` via de Usage API een InitialActivation-bericht over dit entitlement van de `Licentieregistratie`, dan kan de expirationDate worden bijgewerkt.
+            Het InitialActivation-bericht kan een nieuwe expirationDate bevatten. In dat geval overschrijft deze nieuwe expirationDate de eerder bepaalde minExpirationDate.
+            Dit start het proces in de `Aanspraakmanager` om het bijgewerkte entitlement uit te wisselen met het `Leermiddelenportaal`. Het `Leermiddelenportaal` meldt zijn urlStatus terug via newUrlStatus.
 
-
-            If the `Aanspraakmanager` receives an InitialActivation message regarding this Entitlement
-            from the `Licentieregistratie` via the Usage API, the expirationDate could be updated.
-
-            The InitialActivation message could include an updated expirationDate. In that case this new
-            expirationDate overwrites the initially set minExpirationDate.
-
-            This triggers the process within the `Aanspraakmanager` to exchange the updated entitlement
-            with the `Leermiddelenportaal`. The `Leermiddelenportaal` reports its urlStatus back via newUrlStatus.
-
-
-            Format: YYYY-MM-DD (according to RFC3339).
-
-            '
+            Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2023-07-31'
@@ -954,45 +781,47 @@ components:
           tokenUrl: https://api.example.com/oauth2/token
           refreshUrl: https://api.example.com/oauth2/token
           scopes:
-            eduv.entitlement.seller: scope that allows a `Bestelomgeving leermiddelen` to request entitlement
-              information.
-            eduv.entitlement.licensor: scope needed to send and receive Entitlement requests and Confirmation
-              messages to the `Licentieregistratie` and to request entitlement information as a `Licentieregistratie.
-            eduv.entitlement.portal: scope needed to send and receive Entitlement requests and Confirmation
-              messages to the `Leermiddelenportaal` and to request entitlement information as a `Leermiddelenportaal`.
-              to display accessUrls.
-            eduv.entitlement.dashboard: scope that allows a `Leermiddelendashboard` to request entitlement
-              information.
+            eduv.entitlement.seller: scope that allows a `Bestelomgeving leermiddelen` to request
+              entitlement information.
+            eduv.entitlement.licensor: scope needed to send and receive Entitlement requests and
+              Confirmation messages to the `Licentieregistratie` and to request entitlement
+              information as a `Licentieregistratie.
+            eduv.entitlement.portal: scope needed to send and receive Entitlement requests and
+              Confirmation messages to the `Leermiddelenportaal` and to request entitlement
+              information as a `Leermiddelenportaal`. to display accessUrls.
+            eduv.entitlement.dashboard: scope that allows a `Leermiddelendashboard` to request
+              entitlement information.
       description: ''
   responses:
     BadRequest:
-      description: Bad Request - schema validation failed, unsupported schemaVersion, or unknown school
-        (status 0011 / 0012 / 0023).
+      description: 'Bad Request: schemavalidatie mislukt, schemaVersion niet ondersteund of school onbekend
+        (status 0011 / 0012 / 0023).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Unauthorized:
-      description: Unauthorized - the supplier is not authorised for the requested scope (status 0021).
+      description: 'Unauthorized: de leverancier is niet geautoriseerd voor de gevraagde scope (status
+        0021).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Forbidden:
-      description: Forbidden - the information object is classification IV and the gegevensdienst has
-        not been activated (status 0022).
+      description: 'Forbidden: het informatieobject heeft classificatie IV en de gegevensdienst is niet
+        geactiveerd (status 0022).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     NotFound:
-      description: Not Found - the endpoint URL is not known.
+      description: 'Not Found: de endpoint-URL is niet bekend.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     ServerError:
-      description: Internal Server Error - general server-side error.
+      description: 'Internal Server Error: algemene fout aan de serverkant.'
       content:
         application/json:
           schema:
@@ -1005,7 +834,7 @@ paths:
       name: id
       in: path
       required: true
-      description: Specific entitlementId of an Entitlement.
+      description: Het specifieke entitlementId van een entitlement.
     get:
       summary: Get Entitlement
       operationId: get-entitlement
@@ -1013,23 +842,15 @@ paths:
       - Aanspraakmanager
       x-tags:
       - Entitlement
-      description: 'Retrieve an entitlement by ID from a `Aanspraakmanager`.
+      description: |-
+        Haalt een entitlement op ID op bij een `Aanspraakmanager`.
 
+        De `Aanspraakmanager` is aanbieder van dit endpoint.
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
 
-        The `Aanspraakmanager` is the provider of this endpoint.
+        De `Bestelomgeving leermiddelen`, de `Licentieregistratie` en het `Leermiddelenportaal` kunnen dit endpoint gebruiken voor ondersteuningsprocessen.
 
-        The `Licentieregistratie` and `Leermiddelenportaal` should give a 405 HTTP status as result when
-        called.
-
-
-        This endpoint can be used by the `Bestelomgeving leermiddelen`, `Licentieregistratie`, and `Leermiddelenportaal`
-        for support processes.
-
-
-        Consent is required for exchange of entitlement information from the ''Aanspraakmanager'' to the
-        `Leermiddelenportaal` and the `Leermiddelendashboard`.
-
-        '
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` en het `Leermiddelendashboard` is toestemming (consent) nodig.
       responses:
         '200':
           description: OK
@@ -1046,7 +867,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '405':
-          description: Method not allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1064,7 +885,7 @@ paths:
       name: id
       in: path
       required: true
-      description: The deliveryOrderId for which entitlement information is requested.
+      description: Het deliveryOrderId waarvoor entitlementinformatie wordt opgevraagd.
     get:
       summary: Get Entitlements by DeliveryOrder
       operationId: get-entitlements-by-delivery-order
@@ -1073,18 +894,12 @@ paths:
       x-tags:
       - Entitlement
       - DeliveryOrder
-      description: 'Retrieve all entitlements for a deliveryOrder from a `Aanspraakmanager`.
+      description: |-
+        Haalt alle entitlements van een leveringsorder op bij een `Aanspraakmanager`.
 
-
-        The `Aanspraakmanager` is the provider of this endpoint.
-
-        The `Licentieregistratie` and `Leermiddelenportaal` should give a 405 HTTP status as result when
-        called.
-
-        Consent is required for exchange of entitlement information from the ''Aanspraakmanager'' to the
-        `Leermiddelenportaal` and the `Leermiddelendashboard`.
-
-        '
+        De `Aanspraakmanager` is aanbieder van dit endpoint.
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` en het `Leermiddelendashboard` is toestemming (consent) nodig.
       responses:
         '200':
           description: OK
@@ -1103,7 +918,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '405':
-          description: Method not allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1122,27 +937,21 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
-      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
-        request (zie "Organisatie-identiteiten en filtergedrag").
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
+      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in
+        hetzelfde request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
         type: string
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
-      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
-        request (zie "Organisatie-identiteiten en filtergedrag").
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in
+        hetzelfde request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
         type: string
         example: DD_ID
@@ -1154,19 +963,16 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        '
-      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
-        request (zie "Organisatie-identiteiten en filtergedrag").
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in
+        hetzelfde request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
         type: string
       name: deliveryOrderId
       in: query
-      description: Filter by deliveryOrderId
+      description: Filter op deliveryOrderId.
     - schema:
         type: string
         example: entitled
@@ -1178,7 +984,7 @@ paths:
         - blocked
       name: entitlementStatus
       in: query
-      description: Filter by entitlementStatus
+      description: Filter op entitlementStatus.
     get:
       summary: Get Entitlements for School
       operationId: get-entitlements-for-school
@@ -1187,19 +993,13 @@ paths:
       x-tags:
       - Entitlement
       - DeliveryOrder
-      description: 'Retrieve all entitlements for a specific school from a `Aanspraakmanager`.
+      description: |-
+        Haalt alle entitlements van een specifieke school op bij een `Aanspraakmanager`.
 
+        De `Aanspraakmanager` is aanbieder van dit endpoint.
 
-        The `Aanspraakmanager` is the provider of this endpoint.
-
-
-        The `Licentieregistratie` and `Leermiddelenportaal` should give a 405 HTTP status as result when
-        called.
-
-        Consent is required for exchange of entitlement information from the ''Aanspraakmanager'' to the
-        `Leermiddelenportaal` and the `Leermiddelendashboard`.
-
-        '
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` en het `Leermiddelendashboard` is toestemming (consent) nodig.
       responses:
         '200':
           description: OK
@@ -1218,7 +1018,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '405':
-          description: Method not allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1243,7 +1043,7 @@ paths:
         - blocked
       name: status
       in: query
-      description: Filter by status
+      description: Filter op status.
     post:
       summary: Get Entitlements for User at School
       operationId: get-entitlements-for-user-at-school
@@ -1251,12 +1051,14 @@ paths:
       - Aanspraakmanager
       x-tags:
       - Entitlement
-      description: "Retrieve all entitlements for a user at a school from an `Aanspraakmanager`\nThe `Aanspraakmanager`\
-        \ is the provider of this endpoint. \n\nThe `Licentieregistratie` and `Leermiddelenportaal` should\
-        \ give a 405 HTTP status as result when called.\nConsent is required for exchange of entitlement\
-        \ information from the 'Aanspraakmanager' to the `Leermiddelenportaal` and the `Leermiddelendashboard`.\n\
-        \nDue to the confidentiality of the eckId and userIds this endpoint has been implemented as a\
-        \ POST endpoint where the confidential information is securely send within the request body.\n"
+      description: |-
+        Haalt alle entitlements van een gebruiker op een school op bij een `Aanspraakmanager`.
+        De `Aanspraakmanager` is aanbieder van dit endpoint.
+
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` en het `Leermiddelendashboard` is toestemming (consent) nodig.
+
+        Omdat het ECK iD en de userIds vertrouwelijk zijn, is dit endpoint een POST: de vertrouwelijke gegevens worden beveiligd in de request body meegestuurd.
       requestBody:
         content:
           application/json:
@@ -1288,7 +1090,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '405':
-          description: Method not allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1313,7 +1115,7 @@ paths:
         - blocked
       name: status
       in: query
-      description: Filter by status
+      description: Filter op status.
     post:
       summary: Get Entitlementproducts for User at School
       operationId: get-entitlementproducts-for-user-at-school
@@ -1321,26 +1123,15 @@ paths:
       - Aanspraakmanager
       x-tags:
       - Entitlement
-      description: 'Retrieve a subset of product information of entitlements for a user at a school from
-        an `Aanspraakmanager`
+      description: |-
+        Haalt een deel van de productinformatie van de entitlements van een gebruiker op een school op bij een `Aanspraakmanager`.
+        De `Aanspraakmanager` is aanbieder van dit endpoint. Het `Leermiddelenportaal` is de beoogde afnemer van dit endpoint.
+        In de praktijk worden alleen entitlements met de entitlementStatus entitled en licensed opgevraagd.
 
-        The `Aanspraakmanager` is the provider of this endpoint. The `Leermiddelenportaal` is the targeted
-        consumer of this endpoint.
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` en het `Leermiddelendashboard` is toestemming (consent) nodig.
 
-        In practice only entitlement with the entitlementStatus entitled and licensed are requested.
-
-
-        The `Licentieregistratie` and `Leermiddelenportaal` should give a 405 HTTP status as result when
-        called.
-
-        Consent is required for exchange of entitlement information from the ''Aanspraakmanager'' to the
-        `Leermiddelenportaal` and the `Leermiddelendashboard`.
-
-
-        Due to the confidentiality of the eckId and userIds this endpoint has been implemented as a POST
-        endpoint where the confidential information is securely send within the request body.
-
-        '
+        Omdat het ECK iD en de userIds vertrouwelijk zijn, is dit endpoint een POST: de vertrouwelijke gegevens worden beveiligd in de request body meegestuurd.
       requestBody:
         content:
           application/json:
@@ -1372,7 +1163,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '405':
-          description: Method not allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1391,7 +1182,7 @@ paths:
       name: id
       in: path
       required: true
-      description: The contractId for which entitlement information is requested.
+      description: Het contractId waarvoor entitlementinformatie wordt opgevraagd.
     get:
       summary: Get Entitlements by Contract
       operationId: get-entitlements-by-contract
@@ -1400,16 +1191,11 @@ paths:
       x-tags:
       - Entitlement
       - DeliveryOrder
-      description: 'Retrieve all entitlements for a specific contract grouped by deliveryOrder from a
-        `Aanspraakmanager`.
+      description: |-
+        Haalt alle entitlements van een specifiek contract op bij een `Aanspraakmanager`, gegroepeerd per leveringsorder.
 
-
-        The `Aanspraakmanager` is the provider of this endpoint.
-
-        The `Licentieregistratie` and `Leermiddelenportaal` should give a 405 HTTP status as result when
-        called.
-
-        '
+        De `Aanspraakmanager` is aanbieder van dit endpoint.
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
       responses:
         '200':
           description: OK
@@ -1428,7 +1214,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '405':
-          description: Method not allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1446,17 +1232,12 @@ paths:
       - Leermiddelenportaal
       x-tags:
       - Entitlement
-      description: 'As a `Aanspraakmanager`, send a new Entitlement to a `Licentieregistratie` or `Leermiddelenportaal`.
+      description: |-
+        Als `Aanspraakmanager` een nieuw entitlement naar een `Licentieregistratie` of `Leermiddelenportaal` sturen.
 
-
-        The `Licentieregistratie` and ''Leermiddelenportaal'' are the providers of this endpoint.
-
-        The `Aanspraakmanager` should give a 405 HTTP status as result when called.
-
-        Consent is required for exchange of entitlement information from the ''Aanspraakmanager'' to the
-        `Leermiddelenportaal`.
-
-        '
+        De `Licentieregistratie` en het `Leermiddelenportaal` zijn aanbieder van dit endpoint.
+        De `Aanspraakmanager` behoort HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` is toestemming (consent) nodig.
       requestBody:
         content:
           application/json:
@@ -1472,8 +1253,8 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '405':
-          description: Method Not Allowed - Licentieregistratie and Leermiddelenportaal are providers
-            of this endpoint
+          description: 'Method Not Allowed: de `Licentieregistratie` en het `Leermiddelenportaal` zijn aanbieder
+            van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -1495,10 +1276,12 @@ paths:
       - Aanspraakmanager
       x-tags:
       - Entitlement
-      description: "As a `Licentieregistratie` or `Leermiddelenportaal` confirm an Entitlement to the\
-        \ `Aanspraakmanager`.\n\nThe `Aanspraakmanager` is the provider of this endpoint. \nThe `Licentieregistratie`\
-        \ and `Leermiddelenportaal` should give a 405 HTTP status as result when called.\nConsent is required\
-        \ for exchange of entitlement information from the 'Aanspraakmanager' to the `Leermiddelenportaal`.\n"
+      description: |-
+        Als `Licentieregistratie` of `Leermiddelenportaal` een entitlement bevestigen aan de `Aanspraakmanager`.
+
+        De `Aanspraakmanager` is aanbieder van dit endpoint.
+        De `Licentieregistratie` en het `Leermiddelenportaal` behoren HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
+        Voor het uitwisselen van entitlementinformatie van de `Aanspraakmanager` naar het `Leermiddelenportaal` is toestemming (consent) nodig.
       requestBody:
         content:
           application/json:
@@ -1514,7 +1297,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '405':
-          description: Method Not Allowed - Aanspraakmanager is provider of this endpoint
+          description: 'Method Not Allowed: de `Aanspraakmanager` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
