@@ -1,38 +1,32 @@
 openapi: 3.1.1
 info:
   title: Students API
-  version: 1.2.0-rc.1
-  description: 'The Students API is implemented by the `Administratiesysteem onderwijsdeelnemer`.
+  version: 1.2.0-rc.2
+  description: |
+    De Students API wordt geïmplementeerd door het `Administratiesysteem onderwijsdeelnemer`.
 
+    De gegevens van een onderwijsdeelnemer zijn verdeeld over de volgende objecten met bijbehorende attributen:
+    - Basisgegevens: identifiers en naam
+    - Demographics: geslacht (gender) en geboortedatum (dateOfBirth)
+    - Communication: e-mailadres
+    - Accessibility: voorkeuren voor taal en toegankelijkheid
+    - DeliveryAddress: afleveradres en e-mailadressen
 
-    Student data is split into the following objects with corresponding attributes:
+    Niet alle attributen zijn beschikbaar voor alle afnemende referentiecomponenten. Zo zijn de attributen van het afleveradres alleen beschikbaar voor de `Bestelomgeving leermiddelen`.
+    Elk object heeft een eigen security scope. Daarmee kan het `Administratiesysteem onderwijsdeelnemer` de attributen alleen delen met de referentiecomponenten die ze mogen ontvangen.
 
-    - Basic data: identifiers and name
+    Alle afnemende referentiecomponenten hebben toestemming (consent) nodig om gegevens op te vragen uit de Students API.
+    Afnemende referentiecomponenten kunnen de Notifications API gebruiken om meldingen te ontvangen over nieuwe, gewijzigde of verwijderde entiteiten in de Students API.
 
-    - Demographics: gender and dateOfBirth
+    De Students API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de [Open Onderwijs API (OOAPI)](https://openonderwijsapi.nl/).
 
-    - Communication: email
+    **Statuscodes Students API (20xx)**
 
-    - Accessibility: language and accessibility preferences
-
-    - DeliveryAddress: home address and email addresses
-
-
-    Not all Student attributes are available to all consuming reference components. For example delivery
-    address attributes are only available to the `Bestelomgeving leermiddelen`.
-
-    All objects have a different security scope which allows the `Administratiesysteem onderwijsdeelnemer`
-    to share the attributes only with the reference components that are allowed to receive the attributes.
-
-
-    All consuming reference components require consent to request data from the Student API.
-
-    The Notifications API can be used by consuming reference components to receive notifications about
-    new, modified, or deleted entities within the Students API.
-
-
-    The Students API has a scope of primary and secondary education. Vocational education is out of scope.
-    For Vocational Education we advise to use the [Open Education API (OOAPI)](https://openonderwijsapi.nl/).'
+      * `2001` - School unknown: De identifier van de onderwijsorganisatie is onbekend.
+      * `2002` - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.
+      * `2003` - StudyOffering unknown: De aangeboden opleiding is onbekend.
+      * `2004` - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.
+      * `2008` - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.
   contact:
     name: Edu-V
     url: www.edu-v.org/afsprakenstelsel
@@ -41,8 +35,9 @@ info:
   x-status: release-candidate
   x-beheer: Werkgroep Doorgifte Administratie
   x-ingangsdatum: '2027-01-14'
-  x-gegevensdienst: Onderwijsdeelnemers; Onderwijsdeelnemers Demografie; Onderwijsdeelnemers Communicatie;
-    Onderwijsdeelnemers Toegankelijkheid; Onderwijsdeelnemers Adresgegevens fijndistributie
+  x-gegevensdienst: Onderwijsdeelnemers; Onderwijsdeelnemers Demografie; Onderwijsdeelnemers
+    Communicatie; Onderwijsdeelnemers Toegankelijkheid; Onderwijsdeelnemers Adresgegevens
+    fijndistributie
   x-bron:
   - Administratiesysteem onderwijsdeelnemer
   x-afnemers:
@@ -57,63 +52,39 @@ info:
 components:
   schemas:
     schemaVersion:
-      description: 'Schema version of this API using semantic versioning 2.0.0.
-
-        The API version number is communicated in the header.
-
-        The major version is communicated in the URI.
-
-        For more information see the [Edu-V versioning guidelines](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
-
-        '
+      description: |-
+        Schemaversie van deze API volgens semantic versioning 2.0.0.
+        Het versienummer van de API wordt in de header meegegeven.
+        De majorversie staat in de URI.
+        Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 1.2.0-rc.1
+      default: 1.2.0-rc.2
     Student:
       title: Student
-      description: 'The Student object with its identifiers and name information.
+      description: |-
+        Het object Student (onderwijsdeelnemer) met de identifiers en naamgegevens.
 
-
-        Based on the scopes additional attributes can be included in this object.
-
+        Afhankelijk van de scopes kunnen extra attributen in dit object zijn opgenomen.
 
         ### student.demographics
-
-        Demographic data of a Student:
-
+        Demografische gegevens van een onderwijsdeelnemer:
         - `dateOfBirth`
-
         - `gender`
 
-
         ### student.communication
-
-        Communication data of the Student. For Students this is only the `e-mail` address as provided
-        by the School.
-
+        Communicatiegegevens van de onderwijsdeelnemer. Voor onderwijsdeelnemers is dit alleen het e-mailadres (`e-mail`) zoals beschikbaar gesteld door de school.
 
         ### student.accessibility
-
-        `accessibility` and `language` preferences for the Student. StudentAccessibility is an optional
-        object for the Students API.
-
-        - As an illustration the accessibility of AdditionalTestingTime is specified within this version.
-
-        - Based on actual requirements from schools and suppliers, this list of preferences can be extended.
-
-        - A possible next candidate might be the [Braille class](https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html#Data_Braille).
-
+        Voorkeuren voor `accessibility` en `language` van de onderwijsdeelnemer. StudentAccessibility is een optioneel object in de Students API.
+        - Ter illustratie is in deze versie de toegankelijkheidsvoorkeur AdditionalTestingTime uitgewerkt.
+        - Op basis van concrete behoeften van scholen en leveranciers kan deze lijst met voorkeuren worden uitgebreid.
+        - Een mogelijke volgende kandidaat is de [Braille class](https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html#Data_Braille).
 
         ### student.deliveryaddress
-
-        Delivery address data of a Student:
-
+        Afleveradresgegevens van een onderwijsdeelnemer:
         - `address`
-
         - `emailPrivate`
-
         - `emailsParents`
-
-        '
       type: object
       x-tags:
       - Student
@@ -124,21 +95,16 @@ components:
       properties:
         userMasterIdentifier:
           type: string
-          description: 'The primary identifier for the Student.
-
-            For Students the ECK iD is used.
-
-            '
-          x-vullingsregel: De werkingsregel is dat de primaire identifier wordt gehanteerd in het object.
-            De primaire identifier voor de onderwijsdeelnemer is het ECKiD.
+          description: |-
+            De primaire identifier voor de onderwijsdeelnemer.
+            Voor onderwijsdeelnemers wordt het ECK iD gebruikt.
+          x-vullingsregel: De werkingsregel is dat de primaire identifier wordt gehanteerd in het
+            object. De primaire identifier voor de onderwijsdeelnemer is het ECKiD.
         userIds:
           type: array
-          description: 'A secondary identifier for a User. This value is used whenever the primary identifier
-            is not available.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            Een lijst van secundaire identifiers die gehanteerd kan worden als de primaire identifier ontbreekt.
+            (userMasterIdentifier of userIds is verplicht)
           items:
             type: object
             properties:
@@ -155,89 +121,94 @@ components:
             required:
             - userId
             - userIdType
-          x-vullingsregel: Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt,
-            wordt naast het Id ook het Type gespecificeerd. Zie de pagina Identiteiten voor de toegestane
-            secundaire identifiers.
+          x-vullingsregel: Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd
+            wordt, wordt naast het Id ook het Type gespecificeerd. Zie de pagina Identiteiten voor
+            de toegestane secundaire identifiers.
         givenName:
           type: string
+          description: De voornaam of voornamen van de onderwijsdeelnemer.
         preferredFirstName:
           type: string
+          description: De roepnaam van de onderwijsdeelnemer.
         familyName:
           type: string
+          description: De achternaam van de onderwijsdeelnemer.
         familyNamePrefix:
           type: string
+          description: Het tussenvoegsel uit de achternaam van de onderwijsdeelnemer.
         dateOfBirth:
           type: string
-          description: 'format: YYYY-MM-DD (according to RFC3339)'
+          description: 'Geboortedatum van de onderwijsdeelnemer. Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
         gender:
           type: string
-          description: 'The gender of the Student. The following values are used:
-
-            - `female`: gender is Female
-
-            - `male`: gender is Male
-
-            - `other`: gender that is known but which is not either Male or Female.
-
-            - `unspecified`: unspecified as no data entry for this field has been made.
-
-            '
+          description: |-
+            Geslacht van de onderwijsdeelnemer. De volgende waarden worden gebruikt:
+            - `female`: vrouw
+            - `male`: man
+            - `other`: het geslacht is bekend, maar is niet man of vrouw.
+            - `unspecified`: niet gespecificeerd, omdat voor dit veld geen gegevens zijn ingevoerd.
           enum:
           - female
           - male
           - other
           - unspecified
-          x-vullingsregel: unspecified dient gekozen te worden indien de data niet beschikbaar is. other
-            dient gekozen te worden indien het geslacht wel bekend is maar geen female of male is.
+          x-vullingsregel: unspecified dient gekozen te worden indien de data niet beschikbaar is.
+            other dient gekozen te worden indien het geslacht wel bekend is maar geen female of male
+            is.
         email:
           type: string
-          description: E-mail address hosted by school (e.g. L123456@school.nl).
+          description: Het e-mailadres van de onderwijsdeelnemer zoals beschikbaar gesteld door de
+            onderwijsaanbieder (bijvoorbeeld L123456@school.nl).
         language:
           type: string
-          description: 'The language preference of the Student. Format according to [ISO639 Set 3 values](https://www.iso.org/standard/74575.html)
-            for Language tags.
-
-            On [Wikipedia](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes) an example list
-            can be found.
-
-            '
+          description: |-
+            De voorkeurstaal van de onderwijsdeelnemer. Formaat volgens [ISO 639 Set 3-waarden](https://www.iso.org/standard/74575.html) voor taalcodes.
+            Een voorbeeldlijst staat op [Wikipedia](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes).
           example: nld
           x-vullingsregel: ISO639 set 3 waardes worden gehanteerd.
         accessibility:
           type: array
-          description: Accessibility preferences for this student. Based on [IMS Global Access for All
-            (AfA) Personal Needs and Preferences (PNP) Information model](https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html)
+          description: Voorkeuren voor toegankelijkheidsinstellingen van deze onderwijsdeelnemer.
+            Gebaseerd op het [IMS Global Access for All (AfA) Personal Needs and Preferences (PNP)
+            Information
+            model](https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html).
           items:
             $ref: '#/components/schemas/AccessibilityPreference'
-            description: An IMS Global defined AfA or PNP preference.
-          x-vullingsregel: De voorkeuren worden gevuld op basis van de AfA- of PnP-voorkeuren zoals gedefinieerd
-            door 1EdTech. In de YAML is ter illustratie AdditionalTestingTime uitgewerkt.
+            description: Een door IMS Global gedefinieerde AfA- of PNP-voorkeur.
+          x-vullingsregel: De voorkeuren worden gevuld op basis van de AfA- of PnP-voorkeuren zoals
+            gedefinieerd door 1EdTech. In de YAML is ter illustratie AdditionalTestingTime
+            uitgewerkt.
         address:
           type: object
-          description: The home address of the Student.
+          description: Het afleveradres waar de fysieke leermiddelen voor de onderwijsdeelnemer
+            kunnen worden bezorgd.
           properties:
             street:
               type: string
+              description: Straatnaam van het adres.
             houseNumber:
               type: integer
-              description: the house number
+              description: Huisnummer.
             houseNumberSuffix:
               type: string
-              description: additions to the house number, e.g. A or -104
+              description: Huisnummertoevoeging, bijvoorbeeld A of -104.
             zipCode:
               type: string
-              x-vullingsregel: Waarde is bij een Nederlands adres volgens het patroon van 4 cijfers en
-                2 letters.
+              description: Postcode.
+              x-vullingsregel: Waarde is bij een Nederlands adres volgens het patroon van 4 cijfers
+                en 2 letters.
             city:
               type: string
+              description: De woonplaats.
             countryCode:
               type: string
-              description: According to Alpha-2 code from ISO 3166, e.g. NL
-              x-vullingsregel: Waarde is de Alpha-2 code (2 letters) uit de ISO 3166 standaard die correspondeert
-                met het land zoals aangegeven door het veld country.
+              description: 'Landcode: de Alpha-2-code uit [ISO 3166](https://www.iso.org/iso-3166-country-codes.html), bijvoorbeeld NL.'
+              x-vullingsregel: Waarde is de Alpha-2 code (2 letters) uit de ISO 3166 standaard die
+                correspondeert met het land zoals aangegeven door het veld country.
             country:
               type: string
+              description: Het land van het adres van de onderwijsdeelnemer.
           required:
           - street
           - houseNumber
@@ -247,42 +218,37 @@ components:
           x-vullingsregel: Optioneel; onderdeel van de student.deliveryaddress-scope.
         emailPrivate:
           type: string
-          description: Private e-mail address of the student.
+          description: Het persoonlijk e-mailadres van de onderwijsdeelnemer.
         emailsParents:
           type: array
           items:
             type: string
-            description: E-mail address of a parent or the legal representative (e.g. guardian) of the
-              Student.
+            description: E-mailadres van een ouder of wettelijk vertegenwoordiger (bijvoorbeeld
+              voogd) van de onderwijsdeelnemer.
         alias:
           type: string
-          description: 'An additional field to distinct students on screen who carry the same name.
-
-            '
-          format: string
+          description: 'Een extra kenmerk vanuit het `Administratiesysteem onderwijsdeelnemer` om deelnemers
+            te kunnen onderscheiden. Dit veld kan gebruikt worden bij de presentatie van een deelnemer
+            op het scherm, om deelnemers met dezelfde voor- en achternaam te onderscheiden.'
         status:
           type: string
-          description: 'The status field gives an indication to Consumers about the status of an object.
+          description: |-
+            Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering `tobedeleted` desgewenst verwijderen.
 
-            Consumers can delete objects that are flagged `tobedeleted`  as such if they wish.
-
-
-            The status attribute is based on the [Base Class from OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
-
-            '
+            Het attribuut status is gebaseerd op de [Base Class van OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
           enum:
           - active
           - tobedeleted
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in
+            ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd.
+            Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -306,8 +272,8 @@ components:
       - $ref: '#/components/schemas/AdditionalTestingTime'
     AdditionalTestingTime:
       title: AdditionalTestingTime
-      description: The AdditionalTestingTime preference for a Student. Either `time-multiplier`, `fixed-minutes`
-        or `unlimited` is used.
+      description: De toegankelijkheidsvoorkeur AdditionalTestingTime (extra toetstijd) van een
+        onderwijsdeelnemer. Er wordt `time-multiplier`, `fixed-minutes` of `unlimited` gebruikt.
       type: object
       x-tags:
       - StudentAccessibility
@@ -317,15 +283,15 @@ components:
           properties:
             time-multiplier:
               type: number
-              description: Providing the additional testing time as a multiplier of the set time.
+              description: De extra toetstijd als vermenigvuldigingsfactor van de vastgestelde tijd.
               example: 1.5
             fixed-minutes:
               type: integer
-              description: Providing the additional testing time as an additional number of minutes.
+              description: De extra toetstijd als extra aantal minuten.
               example: 30
             unlimited:
               type: string
-              description: Providing the additional testing time as an unlimited time.
+              description: De extra toetstijd als onbeperkte tijd.
               default: ''
     UserReference:
       title: UserReference
@@ -333,21 +299,15 @@ components:
       properties:
         userMasterIdentifier:
           type: string
-          description: 'The primary identifier for a User.
-
-            For Students the ECK iD is used.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            De primaire identifier van een gebruiker.
+            Voor onderwijsdeelnemers wordt het ECK iD gebruikt.
+            (userMasterIdentifier of userIds is verplicht)
         userIds:
           type: array
-          description: 'A secondary identifier for a User. This value is used whenever the primary identifier
-            is not available.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            (userMasterIdentifier of userIds is verplicht)
           items:
             type: object
             properties:
@@ -374,26 +334,20 @@ components:
         - userIds
     SchoolReference:
       title: SchoolReference
-      description: A reference to a School organisation.
+      description: Referentie naar een onderwijsorganisatie (school).
       type: object
       properties:
         organisationMasterIdentifier:
           type: string
-          description: 'The primary identifier for a School. For Schools the `OnderwijsaanbiederId` is
-            used.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            De primaire identifier van een school. Voor scholen wordt de `OnderwijsaanbiederId` gebruikt.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           example: 104A158
         organisationIds:
           type: array
-          description: 'A secondary identifier for the School. This value is used whenever the primary
-            identifier is not available.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           items:
             type: object
             properties:
@@ -411,90 +365,63 @@ components:
             - organisationId
             - organisationIdType
       if:
-        required:
-        - organisationMasterIdentifier
-      then:
         not:
           required:
-          - organisationIds
-      else:
+          - organisationMasterIdentifier
+      then:
         required:
         - organisationIds
     StatusResponse:
       title: StatusResponse
-      description: Functional status code and status message.
+      description: Functionele statuscode en statusmelding.
       type: object
       properties:
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nStudents API (20xx):\n  * `2001` - School unknown: De identifier van\
-            \ de onderwijsorganisatie is onbekend.\n  * `2002` - SubjectOffering unknown: De identifier\
-            \ van het SchoolVak is onbekend.\n  * `2003` - StudyOffering unknown: De aangeboden opleiding\
-            \ is onbekend.\n  * `2004` - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.\n\
-            \  * `2008` - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.\n"
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
+            zie de beschrijving van deze API.'
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
       required:
       - status
   responses:
     BadRequest:
-      description: 'Bad Request - schema validation failed, unsupported schemaVersion, or unknown school
-        (status 0011 / 0012 / 0023).
-
-        '
+      description: 'Bad Request: schemavalidatie mislukt, schemaVersion niet ondersteund of school onbekend
+        (status 0011 / 0012 / 0023).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Unauthorized:
-      description: 'Unauthorized - the supplier is not authorised for the requested scope (status 0021).
-
-        '
+      description: 'Unauthorized: de leverancier is niet geautoriseerd voor de gevraagde scope (status
+        0021).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Forbidden:
-      description: 'Forbidden - the information object is classification IV and the gegevensdienst has
-        not been activated (status 0022).
-
-        '
+      description: 'Forbidden: het informatieobject heeft classificatie IV en de gegevensdienst is niet
+        geactiveerd (status 0022).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     NotFound:
-      description: 'Not Found - the endpoint URL is not known.
-
-        '
+      description: 'Not Found: de endpoint-URL is niet bekend.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     MethodNotAllowed:
-      description: 'Method Not Allowed - the request method is not permitted for this endpoint.
-
-        '
+      description: 'Method Not Allowed: de requestmethode is niet toegestaan voor dit endpoint.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     ServerError:
-      description: 'Internal Server Error - general server-side error.
-
-        '
+      description: 'Internal Server Error: algemene fout aan de serverkant.'
       content:
         application/json:
           schema:
@@ -509,9 +436,12 @@ components:
           scopes:
             eduv.student.basic: a scope that gives access to student identifiers and name.
             eduv.student.demographics: a scope that gives access to student demographics attributes.
-            eduv.student.communication: a scope that gives access to student communication attributes.
-            eduv.student.accessibility: a scope that gives access to student accessibility attributes.
-            eduv.student.deliveryaddress: a scope that gives access to student delivery address attributes.
+            eduv.student.communication: a scope that gives access to student communication
+              attributes.
+            eduv.student.accessibility: a scope that gives access to student accessibility
+              attributes.
+            eduv.student.deliveryaddress: a scope that gives access to student delivery address
+              attributes.
 paths:
   /students:
     post:
@@ -524,7 +454,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: search-student
-      description: Request a Student object for a specified Student at a School.
+      description: Vraagt het object Student op van een opgegeven onderwijsdeelnemer op een school.
       requestBody:
         content:
           application/json:
@@ -573,27 +503,21 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
-      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
-        request (zie "Organisatie-identiteiten en filtergedrag").
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
+      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in
+        hetzelfde request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
         type: string
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
-      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
-        request (zie "Organisatie-identiteiten en filtergedrag").
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in
+        hetzelfde request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
         type: string
         example: DD_ID
@@ -606,64 +530,58 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
 
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-
-        The following values are supported:
-
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
-      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
-        request (zie "Organisatie-identiteiten en filtergedrag").
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-Key) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
+      x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in
+        hetzelfde request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
         type: boolean
       name: filterByOrgId
       in: query
       required: false
-      description: "Controls whether the response is filtered to only include Students belonging to the\n\
-        specific organisation identified by `orgId` and `orgIdType`, or whether all Students\nof the associated\
-        \ Onderwijsaanbieder are returned.\n\n- `true`: Only Students belonging to the specified secondary\
-        \ identifier are returned.\n- `false`: All Students of the associated Onderwijsaanbieder are returned\
-        \ (to the extent authorisations have been configured).\n\nWhen omitted, a sector-specific default\
-        \ applies:\n- **PO (primary education):** defaults to `true` – response is filtered to the specified\
-        \ identifier.\n- **VO (secondary education):** defaults to `false` – response covers the full\
-        \ Onderwijsaanbieder scope.\n\nThis parameter is only relevant in combination with `orgId` and\
-        \ `orgIdType`.\n  When `orgMasterId` is used, this parameter must be absent or `false`.\n\nIt\
-        \ is the responsibility of the consuming party to verify whether the Source supports\nfiltering\
-        \ via this parameter before using it.\n"
+      description: |-
+        Bepaalt of de response wordt gefilterd op alleen de onderwijsdeelnemers van de organisatie die met `orgId` en `orgIdType` is aangeduid, of dat alle onderwijsdeelnemers van de bijbehorende Onderwijsaanbieder worden teruggegeven.
+
+        - `true`: alleen onderwijsdeelnemers die bij de opgegeven secundaire identifier horen, worden teruggegeven.
+        - `false`: alle onderwijsdeelnemers van de bijbehorende Onderwijsaanbieder worden teruggegeven (voor zover de autorisaties zijn ingericht).
+
+        Ontbreekt de parameter, dan geldt een sectorafhankelijke standaardwaarde:
+        - **PO (primair onderwijs):** standaard `true`: de response is gefilterd op de opgegeven identifier.
+        - **VO (voortgezet onderwijs):** standaard `false`: de response omvat de volledige Onderwijsaanbieder.
+
+        Deze parameter is alleen relevant in combinatie met `orgId` en `orgIdType`.
+        Wordt `orgMasterId` gebruikt, dan moet deze parameter ontbreken of `false` zijn.
+
+        De afnemende partij is ervoor verantwoordelijk na te gaan of de bron filteren via deze parameter ondersteunt, voordat zij hem gebruikt.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Student objects enrolled in a specified SchoolPeriod
-        and its corresponding schoolPeriodId.
+      description: Optioneel filter om alle objecten Student op te vragen die zijn ingeschreven in
+        een opgegeven schoolperiode (SchoolPeriod), aangeduid met de bijbehorende schoolPeriodId.
     - schema:
         type: string
       name: studyOfferingId
       in: query
       required: false
-      description: Optional filter to request all Student objects enrolled in a StudyOffering and its
-        corresponding studyOfferingId.
+      description: Optioneel filter om alle objecten Student op te vragen die zijn ingeschreven in
+        een aangeboden opleiding (StudyOffering), aangeduid met de bijbehorende studyOfferingId.
     - schema:
         type: string
       name: subjectOfferingId
       in: query
       required: false
-      description: Optional filter to request Student objects enrolled in a SubjectOffering and its corresponding
-        subjectOfferingId.
+      description: Optioneel filter om objecten Student op te vragen die zijn ingeschreven in een
+        aangeboden vak (SubjectOffering), aangeduid met de bijbehorende subjectOfferingId.
     get:
       x-eduv-error-codes:
       - '2001'
@@ -676,8 +594,8 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-students-for-school
-      description: Request all Student objects including basic information (identifiers and names) for
-        a specified school.
+      description: Vraagt alle objecten Student met basisgegevens (identifiers en namen) op van een
+        opgegeven school.
       responses:
         '200':
           description: OK

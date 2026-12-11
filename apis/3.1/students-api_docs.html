@@ -52,6 +52,12 @@
     .enum-val { display: inline-block; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; margin: 1px 2px 1px 0; }
     .ref-link { font-family: monospace; font-size: 10px; color: #2176c7; }
     .schema-desc { font-size: 11px; color: #555; line-height: 1.4; }
+    a.ref-link { text-decoration: none; } a.ref-link:hover { text-decoration: underline; }
+    .toc { columns: 3; font-size: 12px; margin: 0 0 24px; padding-left: 18px; }
+    .toc a { color: #2176c7; text-decoration: none; font-family: monospace; }
+    .md-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    .md-table th, .md-table td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; }
+    .md-table th { background: #f7f7f7; }
 
     /* Contact footer */
     .footer { margin-top: 48px; font-size: 11px; color: #aaa; border-top: 1px solid #eee; padding-top: 12px; }
@@ -60,14 +66,14 @@
 <body>
 
 <h1>Students API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 19 November 2026 &nbsp;|&nbsp; Bron: students-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 11 December 2026 &nbsp;|&nbsp; Bron: students-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v1.2.0-rc.1</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v1.2.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>1.2.0-rc.1</td></tr>
+<tr><td>Versie</td><td>1.2.0-rc.2</td></tr>
 <tr><td>Afkorting</td><td>STU</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Doorgifte Administratie</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -77,7 +83,7 @@
 </table>
 
 <h2>Beschrijving</h2>
-<div class="description"><p>The Students API is implemented by the <code>Administratiesysteem onderwijsdeelnemer</code>.</p><p>Student data is split into the following objects with corresponding attributes:</p><ul><li>Basic data: identifiers and name</li><li>Demographics: gender and dateOfBirth</li><li>Communication: email</li><li>Accessibility: language and accessibility preferences</li><li>DeliveryAddress: home address and email addresses</li></ul><p>Not all Student attributes are available to all consuming reference components. For example delivery address attributes are only available to the <code>Bestelomgeving leermiddelen</code>.<br>All objects have a different security scope which allows the <code>Administratiesysteem onderwijsdeelnemer</code> to share the attributes only with the reference components that are allowed to receive the attributes.</p><p>All consuming reference components require consent to request data from the Student API.<br>The Notifications API can be used by consuming reference components to receive notifications about new, modified, or deleted entities within the Students API.</p><p>The Students API has a scope of primary and secondary education. Vocational education is out of scope. For Vocational Education we advise to use the <a href="https://openonderwijsapi.nl/" target="_blank">Open Education API (OOAPI)</a>.</p></div>
+<div class="description"><p>De Students API wordt geïmplementeerd door het <code>Administratiesysteem onderwijsdeelnemer</code>.</p><p>De gegevens van een onderwijsdeelnemer zijn verdeeld over de volgende objecten met bijbehorende attributen:</p><ul><li>Basisgegevens: identifiers en naam</li><li>Demographics: geslacht (gender) en geboortedatum (dateOfBirth)</li><li>Communication: e-mailadres</li><li>Accessibility: voorkeuren voor taal en toegankelijkheid</li><li>DeliveryAddress: afleveradres en e-mailadressen</li></ul><p>Niet alle attributen zijn beschikbaar voor alle afnemende referentiecomponenten. Zo zijn de attributen van het afleveradres alleen beschikbaar voor de <code>Bestelomgeving leermiddelen</code>.<br>Elk object heeft een eigen security scope. Daarmee kan het <code>Administratiesysteem onderwijsdeelnemer</code> de attributen alleen delen met de referentiecomponenten die ze mogen ontvangen.</p><p>Alle afnemende referentiecomponenten hebben toestemming (consent) nodig om gegevens op te vragen uit de Students API.<br>Afnemende referentiecomponenten kunnen de Notifications API gebruiken om meldingen te ontvangen over nieuwe, gewijzigde of verwijderde entiteiten in de Students API.</p><p>De Students API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de <a href="https://openonderwijsapi.nl/" target="_blank">Open Onderwijs API (OOAPI)</a>.</p><p><strong>Statuscodes Students API (20xx)</strong></p><ul><li><code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.</li><li><code>2002</code> - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.</li><li><code>2003</code> - StudyOffering unknown: De aangeboden opleiding is onbekend.</li><li><code>2004</code> - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.</li><li><code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
   <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
@@ -99,305 +105,28 @@
 </table>
 
 <h2>Schemas</h2>
-<h3>Student</h3>
-<div class="description"><p>The Student object with its identifiers and name information.</p><p>Based on the scopes additional attributes can be included in this object.</p><h4>student.demographics</h4><p>Demographic data of a Student:</p><ul><li><code>dateOfBirth</code></li><li><code>gender</code></li></ul><h4>student.communication</h4><p>Communication data of the Student. For Students this is only the <code>e-mail</code> address as provided by the School.</p><h4>student.accessibility</h4><p><code>accessibility</code> and <code>language</code> preferences for the Student. StudentAccessibility is an optional object for the Students API.</p><ul><li>As an illustration the accessibility of AdditionalTestingTime is specified within this version.</li><li>Based on actual requirements from schools and suppliers, this list of preferences can be extended.</li><li>A possible next candidate might be the <a href="https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html#Data_Braille" target="_blank">Braille class</a>.</li></ul><h4>student.deliveryaddress</h4><p>Delivery address data of a Student:</p><ul><li><code>address</code></li><li><code>emailPrivate</code></li><li><code>emailsParents</code></li></ul></div><div class="toelichting">Het Student-object met identifiers en naamgegevens. Op basis van de toegekende scopes kunnen aanvullende attributen in dit object worden opgenomen: student.demographics (dateOfBirth, gender), student.communication (email), student.accessibility (accessibility, language) en student.deliveryaddress (address, emailPrivate, emailsParents).</div>
-<div class="toelichting">Indien userMasterIdentifier leeg: verplicht: userIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userMasterIdentifier</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for the Student. For Students the ECK iD is used.</span></td>
-      <td><span class="schema-desc">De werkingsregel is dat de primaire identifier wordt gehanteerd in het object. De primaire identifier voor de onderwijsdeelnemer is het ECKiD.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">userIds</span></td>
-      <td><span class="ref-link">→ array[Student.userIds]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for a User. This value is used whenever the primary identifier is not available. (either userMasterIdentifier or userIds is required)</span></td>
-      <td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt, wordt naast het Id ook het Type gespecificeerd. Zie de pagina Identiteiten voor de toegestane secundaire identifiers.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">givenName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">preferredFirstName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">familyName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">familyNamePrefix</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateOfBirth</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">format: YYYY-MM-DD (according to RFC3339)</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">gender</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The gender of the Student. The following values are used: - <code>female</code>: gender is Female - <code>male</code>: gender is Male - <code>other</code>: gender that is known but which is not either Male or Female. - <code>unspecified</code>: unspecified as no data entry for this field has been made.</span><div class="enum-list">enum: <span class="enum-val">female</span> <span class="enum-val">male</span> <span class="enum-val">other</span> <span class="enum-val">unspecified</span></div></td>
-      <td><span class="schema-desc">unspecified dient gekozen te worden indien de data niet beschikbaar is. other dient gekozen te worden indien het geslacht wel bekend is maar geen female of male is.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">email</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">E-mail address hosted by school (e.g. L123456@school.nl).</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">language</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The language preference of the Student. Format according to <a href="https://www.iso.org/standard/74575.html" target="_blank">ISO639 Set 3 values</a> for Language tags. On <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes" target="_blank">Wikipedia</a> an example list can be found.</span></td>
-      <td><span class="schema-desc">ISO639 set 3 waardes worden gehanteerd.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">accessibility</span></td>
-      <td><span class="field-type">array[AccessibilityPreference]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Accessibility preferences for this student. Based on <a href="https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html" target="_blank">IMS Global Access for All (AfA) Personal Needs and Preferences (PNP) Information model</a></span></td>
-      <td><span class="schema-desc">De voorkeuren worden gevuld op basis van de AfA- of PnP-voorkeuren zoals gedefinieerd door 1EdTech. In de YAML is ter illustratie AdditionalTestingTime uitgewerkt.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">address</span></td>
-      <td><span class="ref-link">→ Student.address</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The home address of the Student.</span></td>
-      <td><span class="schema-desc">Optioneel; onderdeel van de student.deliveryaddress-scope.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">emailPrivate</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Private e-mail address of the student.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">emailsParents</span></td>
-      <td><span class="field-type">array[string]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">alias</span></td>
-      <td><span class="field-type">string (string)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">An additional field to distinct students on screen who carry the same name.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-<h3>Student.userIds</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">userIdType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>Student.address</h3>
-<div class="description"><p>The home address of the Student.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">street</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">houseNumber</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">the house number</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">houseNumberSuffix</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">additions to the house number, e.g. A or -104</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">zipCode</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc">Waarde is bij een Nederlands adres volgens het patroon van 4 cijfers en 2 letters.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">city</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">countryCode</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">According to Alpha-2 code from ISO 3166, e.g. NL</span></td>
-      <td><span class="schema-desc">Waarde is de Alpha-2 code (2 letters) uit de ISO 3166 standaard die correspondeert met het land zoals aangegeven door het veld country.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">country</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>AccessibilityPreference</h3>
-<p class="description">Een van (oneOf):</p>
-<table class="schema-table">
-  <thead><tr><th>Variant</th><th>Pattern</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr><td>AdditionalTestingTime</td><td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td></tr>
-  </tbody>
-</table>
-
-<h3>AdditionalTestingTime</h3>
-<div class="description"><p>The AdditionalTestingTime preference for a Student. Either <code>time-multiplier</code>, <code>fixed-minutes</code> or <code>unlimited</code> is used.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">additionalTestingTime</span></td>
-      <td><span class="ref-link">→ AdditionalTestingTime.additionalTestingTime</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>AdditionalTestingTime.additionalTestingTime</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">time-multiplier</span></td>
-      <td><span class="field-type">number</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Providing the additional testing time as a multiplier of the set time.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">fixed-minutes</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Providing the additional testing time as an additional number of minutes.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">unlimited</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Providing the additional testing time as an unlimited time.</span><div class="enum-list">default: <span class="enum-val"></span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>UserReference</h3>
-
-<div class="toelichting">Indien userMasterIdentifier leeg: verplicht: userIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userMasterIdentifier</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a User. For Students the ECK iD is used. (either userMasterIdentifier or userIds is required)</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">userIds</span></td>
-      <td><span class="ref-link">→ array[UserReference.userIds]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for a User. This value is used whenever the primary identifier is not available. (either userMasterIdentifier or userIds is required)</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>UserReference.userIds</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">userIdType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span> <span class="enum-val">eckId</span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>SchoolReference</h3>
-<div class="description"><p>A reference to a School organisation.</p></div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+<ul class="toc"><li><a href="#schema-SchoolReference">SchoolReference</a></li><li><a href="#schema-UserReference">UserReference</a></li><li><a href="#schema-Student">Student</a></li><li><a href="#schema-AccessibilityPreference">AccessibilityPreference</a></li><li><a href="#schema-AdditionalTestingTime">AdditionalTestingTime</a></li><li><a href="#schema-StatusResponse">StatusResponse</a></li></ul>
+<h3 id="schema-SchoolReference">SchoolReference</h3>
+<div class="description"><p>Referentie naar een onderwijsorganisatie (school).</p></div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">organisationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School. For Schools the <code>OnderwijsaanbiederId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">De primaire identifier van een school. Voor scholen wordt de <code>OnderwijsaanbiederId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">104A158</span></td>
     </tr>    <tr>
       <td><span class="field-name">organisationIds</span></td>
       <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>SchoolReference.organisationIds</h3>
+<h3 id="schema-SchoolReference.organisationIds">SchoolReference.organisationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -418,8 +147,286 @@
   </tbody>
 </table>
 
-<h3>StatusResponse</h3>
-<div class="description"><p>Functional status code and status message.</p></div>
+<h3 id="schema-UserReference">UserReference</h3>
+
+<div class="toelichting">Indien userMasterIdentifier leeg: verplicht: userIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userMasterIdentifier</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt. (userMasterIdentifier of userIds is verplicht)</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">userIds</span></td>
+      <td><span class="ref-link">→ array[UserReference.userIds]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (userMasterIdentifier of userIds is verplicht)</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-UserReference.userIds">UserReference.userIds</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">userIdType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span> <span class="enum-val">eckId</span></div></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Student">Student</h3>
+<div class="description"><p>Het object Student (onderwijsdeelnemer) met de identifiers en naamgegevens.</p><p>Afhankelijk van de scopes kunnen extra attributen in dit object zijn opgenomen.</p><h4>student.demographics</h4><p>Demografische gegevens van een onderwijsdeelnemer:</p><ul><li><code>dateOfBirth</code></li><li><code>gender</code></li></ul><h4>student.communication</h4><p>Communicatiegegevens van de onderwijsdeelnemer. Voor onderwijsdeelnemers is dit alleen het e-mailadres (<code>e-mail</code>) zoals beschikbaar gesteld door de school.</p><h4>student.accessibility</h4><p>Voorkeuren voor <code>accessibility</code> en <code>language</code> van de onderwijsdeelnemer. StudentAccessibility is een optioneel object in de Students API.</p><ul><li>Ter illustratie is in deze versie de toegankelijkheidsvoorkeur AdditionalTestingTime uitgewerkt.</li><li>Op basis van concrete behoeften van scholen en leveranciers kan deze lijst met voorkeuren worden uitgebreid.</li><li>Een mogelijke volgende kandidaat is de <a href="https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html#Data_Braille" target="_blank">Braille class</a>.</li></ul><h4>student.deliveryaddress</h4><p>Afleveradresgegevens van een onderwijsdeelnemer:</p><ul><li><code>address</code></li><li><code>emailPrivate</code></li><li><code>emailsParents</code></li></ul></div><div class="toelichting">Het Student-object met identifiers en naamgegevens. Op basis van de toegekende scopes kunnen aanvullende attributen in dit object worden opgenomen: student.demographics (dateOfBirth, gender), student.communication (email), student.accessibility (accessibility, language) en student.deliveryaddress (address, emailPrivate, emailsParents).</div>
+<div class="toelichting">Indien userMasterIdentifier leeg: verplicht: userIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userMasterIdentifier</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De primaire identifier voor de onderwijsdeelnemer. Voor onderwijsdeelnemers wordt het ECK iD gebruikt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De werkingsregel is dat de primaire identifier wordt gehanteerd in het object. De primaire identifier voor de onderwijsdeelnemer is het ECKiD.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">userIds</span></td>
+      <td><span class="ref-link">→ array[Student.userIds]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een lijst van secundaire identifiers die gehanteerd kan worden als de primaire identifier ontbreekt. (userMasterIdentifier of userIds is verplicht)</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt, wordt naast het Id ook het Type gespecificeerd. Zie de pagina Identiteiten voor de toegestane secundaire identifiers.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">givenName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De voornaam of voornamen van de onderwijsdeelnemer.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">preferredFirstName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De roepnaam van de onderwijsdeelnemer.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">familyName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De achternaam van de onderwijsdeelnemer.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">familyNamePrefix</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het tussenvoegsel uit de achternaam van de onderwijsdeelnemer.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateOfBirth</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Geboortedatum van de onderwijsdeelnemer. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">gender</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Geslacht van de onderwijsdeelnemer. De volgende waarden worden gebruikt: - <code>female</code>: vrouw - <code>male</code>: man - <code>other</code>: het geslacht is bekend, maar is niet man of vrouw. - <code>unspecified</code>: niet gespecificeerd, omdat voor dit veld geen gegevens zijn ingevoerd.</span><div class="enum-list">enum: <span class="enum-val">female</span> <span class="enum-val">male</span> <span class="enum-val">other</span> <span class="enum-val">unspecified</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">unspecified dient gekozen te worden indien de data niet beschikbaar is. other dient gekozen te worden indien het geslacht wel bekend is maar geen female of male is.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">email</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het e-mailadres van de onderwijsdeelnemer zoals beschikbaar gesteld door de onderwijsaanbieder (bijvoorbeeld L123456@school.nl).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">language</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De voorkeurstaal van de onderwijsdeelnemer. Formaat volgens <a href="https://www.iso.org/standard/74575.html" target="_blank">ISO 639 Set 3-waarden</a> voor taalcodes. Een voorbeeldlijst staat op <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes" target="_blank">Wikipedia</a>.</span></td>
+      <td><span class="schema-desc">nld</span></td><td><span class="schema-desc">ISO639 set 3 waardes worden gehanteerd.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">accessibility</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-AccessibilityPreference">AccessibilityPreference</a>]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Voorkeuren voor toegankelijkheidsinstellingen van deze onderwijsdeelnemer. Gebaseerd op het <a href="https://www.imsglobal.org/sites/default/files/spec/afa/3p0/information_model/imsafa3p0pnp_v1p0_InfoModel.html" target="_blank">IMS Global Access for All (AfA) Personal Needs and Preferences (PNP) Information model</a>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De voorkeuren worden gevuld op basis van de AfA- of PnP-voorkeuren zoals gedefinieerd door 1EdTech. In de YAML is ter illustratie AdditionalTestingTime uitgewerkt.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">address</span></td>
+      <td><span class="ref-link">→ Student.address</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het afleveradres waar de fysieke leermiddelen voor de onderwijsdeelnemer kunnen worden bezorgd.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Optioneel; onderdeel van de student.deliveryaddress-scope.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">emailPrivate</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het persoonlijk e-mailadres van de onderwijsdeelnemer.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">emailsParents</span></td>
+      <td><span class="field-type">array[string]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">alias</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een extra kenmerk vanuit het <code>Administratiesysteem onderwijsdeelnemer</code> om deelnemers te kunnen onderscheiden. Dit veld kan gebruikt worden bij de presentatie van een deelnemer op het scherm, om deelnemers met dezelfde voor- en achternaam te onderscheiden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het attribuut status is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class van OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-Student.userIds">Student.userIds</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">userIdType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span></div></td>
+      
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-Student.address">Student.address</h3>
+<div class="description"><p>Het afleveradres waar de fysieke leermiddelen voor de onderwijsdeelnemer kunnen worden bezorgd.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">street</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Straatnaam van het adres.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">houseNumber</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Huisnummer.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">houseNumberSuffix</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Huisnummertoevoeging, bijvoorbeeld A of -104.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">zipCode</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Postcode.</span></td>
+      <td><span class="schema-desc">Waarde is bij een Nederlands adres volgens het patroon van 4 cijfers en 2 letters.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">city</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De woonplaats.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">countryCode</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Landcode: de Alpha-2-code uit <a href="https://www.iso.org/iso-3166-country-codes.html" target="_blank">ISO 3166</a>, bijvoorbeeld NL.</span></td>
+      <td><span class="schema-desc">Waarde is de Alpha-2 code (2 letters) uit de ISO 3166 standaard die correspondeert met het land zoals aangegeven door het veld country.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">country</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het land van het adres van de onderwijsdeelnemer.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-AccessibilityPreference">AccessibilityPreference</h3>
+<p class="description">Een van (oneOf):</p>
+<table class="schema-table">
+  <thead><tr><th>Variant</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr><td><a class="ref-link" href="#schema-AdditionalTestingTime">AdditionalTestingTime</a></td><td><span class="schema-desc">De toegankelijkheidsvoorkeur AdditionalTestingTime (extra toetstijd) van een onderwijsdeelnemer. Er wordt <code>time-multiplier</code>, <code>fixed-minutes</code> of <code>unlimited</code> gebruikt.</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="schema-AdditionalTestingTime">AdditionalTestingTime</h3>
+<div class="description"><p>De toegankelijkheidsvoorkeur AdditionalTestingTime (extra toetstijd) van een onderwijsdeelnemer. Er wordt <code>time-multiplier</code>, <code>fixed-minutes</code> of <code>unlimited</code> gebruikt.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">additionalTestingTime</span></td>
+      <td><span class="ref-link">→ AdditionalTestingTime.additionalTestingTime</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-AdditionalTestingTime.additionalTestingTime">AdditionalTestingTime.additionalTestingTime</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">time-multiplier</span></td>
+      <td><span class="field-type">number</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De extra toetstijd als vermenigvuldigingsfactor van de vastgestelde tijd.</span></td>
+      <td><span class="schema-desc">1.5</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">fixed-minutes</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De extra toetstijd als extra aantal minuten.</span></td>
+      <td><span class="schema-desc">30</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">unlimited</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De extra toetstijd als onbeperkte tijd.</span><div class="enum-list">default: <span class="enum-val"></span></div></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-StatusResponse">StatusResponse</h3>
+<div class="description"><p>Functionele statuscode en statusmelding.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -427,13 +434,13 @@
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functional status code, as defined in &quot;Status- en foutcodes 1.0.0&quot;. Codes are sent as integers without leading zeros (0011 = 11).  Algemeen (00xx) - applies to every API:   * <code>0000</code> - OK: Bevraging succesvol (HTTP 200).   * <code>0001</code> - Created: Bericht heeft geleid tot registratie van een nieuwe entiteit (HTTP 201).   * <code>0002</code> - Accepted: Bericht geaccepteerd (HTTP 202).   * <code>0011</code> - Schema incorrect: Schemavalidatie niet succesvol (HTTP 400).   * <code>0012</code> - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion niet verwerken (HTTP 400).   * <code>0021</code> - scope required: Leverancier is niet geautoriseerd voor scope (HTTP 401).   * <code>0022</code> - consent required: Informatieobject van classificatie IV zonder geactiveerde gegevensdienst (HTTP 403).   * <code>0023</code> - school unknown: De client communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server (HTTP 400).   * <code>0099</code> - Overige reden: Vullingsregel: neem in statusMessage een beschrijving van de reden op.  Students API (20xx):   * <code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.   * <code>2002</code> - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.   * <code>2003</code> - StudyOffering unknown: De aangeboden opleiding is onbekend.   * <code>2004</code> - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.   * <code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">See functional status messages within the Documentation.</span></td>
+      <td><span class="schema-desc">Zie de functionele statusmeldingen in de documentatie.</span></td>
       
     </tr>
   </tbody>
