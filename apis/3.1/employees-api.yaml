@@ -1,33 +1,28 @@
 openapi: 3.1.1
 info:
   title: Employees API
-  version: 1.2.0-rc.1
-  description: 'The Employees API is implemented by the `Administratiesysteem onderwijsmedewerker`.
+  version: 1.2.0-rc.2
+  description: |-
+    De Employees API wordt geïmplementeerd door het `Administratiesysteem onderwijsmedewerker`.
 
+    De gegevens van een onderwijsmedewerker zijn verdeeld over de volgende objecten met bijbehorende attributen:
+    - Basisgegevens: identifiers en naam
+    - Communicatie: e-mail, telefoon en mobiel
+    - Rollen: organisatierollen van de onderwijsmedewerker binnen de school
 
-    Employee data is split into the following objects with corresponding attributes:
+    Niet alle attributen van een onderwijsmedewerker zijn beschikbaar voor alle afnemende referentiecomponenten.
+    Elk object heeft een eigen beveiligingsscope, zodat het `Administratiesysteem onderwijsmedewerker` de attributen alleen deelt met de referentiecomponenten die ze mogen ontvangen.
 
-    - Basic data: identifiers and name
+    Alle afnemende referentiecomponenten hebben toestemming (consent) nodig om gegevens op te vragen bij de Employees API.
+    Met de Notifications API kunnen afnemende referentiecomponenten meldingen ontvangen over nieuwe, gewijzigde of verwijderde entiteiten in de Employees API.
 
-    - Communication: email, phone, and mobile
+    De Employees API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de [Open Onderwijs API (OOAPI)](https://openonderwijsapi.nl/).
 
-    - Roles: organisation roles of the employee within the school
+    **Statuscodes Employees API (20xx)**
 
-
-    Not all Employee attributes are available to all consuming reference components.
-
-    All objects have a different security scope which allows the `Administratiesysteem onderwijsmedewerker`
-    to share the attributes only with the reference components that are allowed to receive the attributes.
-
-
-    All consuming reference components require consent to request data from the Employees API.
-
-    The Notifications API can be used by consuming reference components to receive notifications about
-    new, modified, or deleted entities within the Employees API.
-
-
-    The Employees API has a scope of primary and secondary education. Vocational education is out of scope.
-    For Vocational Education we advise to use the [Open Education API (OOAPI)](https://openonderwijsapi.nl/).'
+      * `2001` - School unknown: De identifier van de onderwijsorganisatie is onbekend.
+      * `2005` - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.
+      * `2008` - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.
   x-afkorting: EMP
   x-status: release-candidate
   x-beheer: Werkgroep Doorgifte Administratie
@@ -50,36 +45,25 @@ info:
 components:
   schemas:
     schemaVersion:
-      description: 'Schema version of this API using semantic versioning 2.0.0.
-
-        The API version number is communicated in the header.
-
-        The major version is communicated in the URI.
-
-        For more information see the [Edu-V versioning guidelines](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
-
-        '
+      description: |-
+        Schemaversie van deze API volgens semantic versioning 2.0.0.
+        Het versienummer van de API wordt in de header meegegeven.
+        De majorversie staat in de URI.
+        Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 1.2.0-rc.1
+      default: 1.2.0-rc.2
     Employee:
       title: Employee
-      description: 'The Employee object with its identifiers and name information.
+      description: |-
+        Het object Employee met de identifiers en naamgegevens.
 
-
-        Based on the scopes additional attributes can be included in this object.
-
+        Afhankelijk van de scopes kunnen extra attributen in dit object worden opgenomen.
 
         ### employee.communication
-
-        Communication data of the Employee. For Employees this is the `e-mail` address, `phone` number
-        or `mobile` phone number as provided by the School.
-
+        Communicatiegegevens van de onderwijsmedewerker: het e-mailadres (`email`), het vaste telefoonnummer (`phone`) of het mobiele telefoonnummer (`mobile`) zoals beschikbaar gesteld door de school.
 
         ### employee.roles
-
-        `organisationRoles` of the Employee within the school.
-
-        '
+        `organisationRoles` van de onderwijsmedewerker binnen de school.
       type: object
       x-tags:
       - Employee
@@ -88,23 +72,17 @@ components:
       properties:
         userMasterIdentifier:
           type: string
-          description: 'The primary identifier for a User. For Students the ECK iD is used.
-
-            For Employees this value is always empty: there is currently no primary identifier for Employees,
-            only secondary identifiers (userIds) are used.
-
-            '
+          description: |-
+            De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt.
+            Voor onderwijsmedewerkers is deze waarde altijd leeg: er is op dit moment geen primaire identifier voor onderwijsmedewerkers, alleen secundaire identifiers (userIds) worden gebruikt.
           x-vullingsregel: 'De werkingsregel is dat de primaire identifier wordt gehanteerd in het object.
             Er is nog geen primaire identifier voor onderwijsmedewerkers: enkel secundaire identifiers
             (userIds) worden gehanteerd.'
         userIds:
           type: array
-          description: 'A secondary identifier for a User. This value is used whenever the primary identifier
-            is not available.
-
-            For Employees this value is mandatory.
-
-            '
+          description: |-
+            Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            Voor onderwijsmedewerkers is deze waarde verplicht.
           items:
             type: object
             properties:
@@ -127,24 +105,29 @@ components:
             secundaire identifiers.
         givenName:
           type: string
+          description: De voornaam (of voornamen) van de onderwijsmedewerker.
         preferredFirstName:
           type: string
+          description: De roepnaam van de onderwijsmedewerker.
         familyName:
           type: string
+          description: De achternaam van de onderwijsmedewerker.
         familyNamePrefix:
           type: string
+          description: Het tussenvoegsel uit de achternaam van de onderwijsmedewerker.
         email:
           type: string
-          description: E-mail address hosted by school (e.g. L123456@school.nl).
+          description: Het e-mailadres van de onderwijsmedewerker zoals beschikbaar gesteld door de onderwijsaanbieder
+            (bijvoorbeeld L123456@school.nl).
         phone:
           type: string
-          description: Phone number as provided by the school.
+          description: Het vaste telefoonnummer van de onderwijsmedewerker zoals beschikbaar gesteld door de onderwijsaanbieder.
         mobile:
           type: string
-          description: Mobile phone number as provided by the school.
+          description: Het mobiele telefoonnummer van de onderwijsmedewerker zoals beschikbaar gesteld door de onderwijsaanbieder.
         organisationRoles:
           type: array
-          description: The organisation roles the Employee has within the organisation.
+          description: Een lijst met organisatierollen die de onderwijsmedewerker vervult bij onderwijsaanbieders.
           items:
             type: object
             properties:
@@ -152,7 +135,7 @@ components:
                 $ref: '#/components/schemas/SchoolReference'
               organisationRole:
                 type: string
-                description: The organisation role the Employee has within the organisation.
+                description: De organisatiefunctie die de onderwijsmedewerker vervult bij de onderwijsaanbieder.
                 enum:
                 - administratief-medewerker
                 - applicatiebeheerder
@@ -170,14 +153,12 @@ components:
                   actoren.
               beginDate:
                 type: string
-                description: 'The start date on which the role becomes active (inclusive). Format: YYYY-MM-DD
-                  (according to RFC3339).'
+                description: 'Begindatum van de organisatiefunctie (inclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
                 format: date
                 example: '2022-07-31'
               endDate:
                 type: string
-                description: 'The end date on which the role becomes inactive (exclusive). Format: YYYY-MM-DD
-                  (according to RFC3339).'
+                description: 'Einddatum van de organisatiefunctie (exclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
                 format: date
                 example: '2024-08-31'
             required:
@@ -188,33 +169,26 @@ components:
             van expliciete behoeften in ketenprocessen kunnen deze functies worden benut.
         alias:
           type: string
-          description: 'An additional field to distinct employees on screen who carry the same name.
-
-            '
-          format: string
+          description: Een extra kenmerk om onderwijsmedewerkers met dezelfde naam op het scherm te kunnen onderscheiden.
         status:
           type: string
-          description: 'The status field gives an indication to Consumers about the status of an object.
+          description: |-
+            Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering `tobedeleted` desgewenst verwijderen.
 
-            Consumers can delete objects that are flagged `tobedeleted`  as such if they wish.
-
-
-            The status attribute is based on the [Base Class from OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
-
-            '
+            Het statusattribuut is gebaseerd op de [Base Class uit OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
           enum:
           - active
           - tobedeleted
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: Conform openapi
-            in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals
+            gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format: Conform openapi
-            in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in
+            ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -230,20 +204,14 @@ components:
       properties:
         userMasterIdentifier:
           type: string
-          description: 'The primary identifier for a User. For Students the ECK iD is used.
-
-            For Employees this value is always empty: there is currently no primary identifier for Employees,
-            only secondary identifiers (userIds) are used.
-
-            '
+          description: |-
+            De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt.
+            Voor onderwijsmedewerkers is deze waarde altijd leeg: er is op dit moment geen primaire identifier voor onderwijsmedewerkers, alleen secundaire identifiers (userIds) worden gebruikt.
         userIds:
           type: array
-          description: 'A secondary identifier for a User. This value is used whenever the primary identifier
-            is not available.
-
-            For Employees this value is mandatory.
-
-            '
+          description: |-
+            Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            Voor onderwijsmedewerkers is deze waarde verplicht.
           items:
             type: object
             properties:
@@ -265,26 +233,20 @@ components:
       - userIds
     SchoolReference:
       title: SchoolReference
-      description: A reference to a School organisation.
+      description: Referentie naar een onderwijsorganisatie (school).
       type: object
       properties:
         organisationMasterIdentifier:
           type: string
-          description: 'The primary identifier for a School. For Schools the `OnderwijsaanbiederId` is
-            used.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            De primaire identifier van een school. Voor scholen wordt de `OnderwijsaanbiederId` gebruikt.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           example: 104A158
         organisationIds:
           type: array
-          description: 'A secondary identifier for the School. This value is used whenever the primary
-            identifier is not available.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           items:
             type: object
             properties:
@@ -302,77 +264,62 @@ components:
             - organisationId
             - organisationIdType
       if:
-        required:
-        - organisationMasterIdentifier
-      then:
         not:
           required:
-          - organisationIds
-      else:
+          - organisationMasterIdentifier
+      then:
         required:
         - organisationIds
     StatusResponse:
       title: StatusResponse
-      description: Functional status code and status message.
+      description: Functionele statuscode en statusmelding.
       type: object
       properties:
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nEmployees API (20xx):\n  * `2001` - School unknown: De identifier van\
-            \ de onderwijsorganisatie is onbekend.\n  * `2005` - Employee unknown: De identifier van de\
-            \ onderwijsmedewerker is onbekend.\n  * `2008` - SchoolPeriod unknown: De identifier van de\
-            \ schoolperiode is onbekend."
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving
+            van deze API.'
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
       required:
       - status
   responses:
     BadRequest:
-      description: Bad Request - schema validation failed, unsupported schemaVersion, or unknown school
-        (status 0011 / 0012 / 0023).
+      description: 'Bad Request: schemavalidatie mislukt, schemaVersion niet ondersteund of school onbekend
+        (status 0011 / 0012 / 0023).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Unauthorized:
-      description: Unauthorized - the supplier is not authorised for the requested scope (status 0021).
+      description: 'Unauthorized: de leverancier is niet geautoriseerd voor de gevraagde scope (status 0021).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Forbidden:
-      description: Forbidden - the information object is classification IV and the gegevensdienst has
-        not been activated (status 0022).
+      description: 'Forbidden: het informatieobject heeft classificatie IV en de gegevensdienst is niet geactiveerd
+        (status 0022).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     NotFound:
-      description: Not Found - the endpoint URL is not known.
+      description: 'Not Found: de endpoint-URL is niet bekend.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     MethodNotAllowed:
-      description: Method Not Allowed - the request method is not permitted for this endpoint.
+      description: 'Method Not Allowed: de requestmethode is niet toegestaan voor dit endpoint.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     ServerError:
-      description: Internal Server Error - general server-side error.
+      description: 'Internal Server Error: algemene fout aan de serverkant.'
       content:
         application/json:
           schema:
@@ -400,7 +347,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsmedewerker
       operationId: search-employee
-      description: Request an Employee object for a specified Employee at a School.
+      description: Vraagt het Employee-object op van een opgegeven onderwijsmedewerker op een school.
       requestBody:
         content:
           application/json:
@@ -447,12 +394,9 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -460,12 +404,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -480,24 +421,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -505,40 +437,23 @@ paths:
       name: filterByOrgId
       in: query
       required: false
-      description: 'Controls whether the response is filtered to only include Employees belonging to the
-
-        specific organisation identified by `orgId` and `orgIdType`, or whether all Employees
-
-        of the associated Onderwijsaanbieder are returned.
-
-        - `true`: Only Employees belonging to the specified secondary identifier are returned.
-
-        - `false`: All Employees of the associated Onderwijsaanbieder are returned (to the extent authorisations
-        have been configured).
-
-        When omitted, a sector-specific default applies:
-
-        - **PO (primary education):** defaults to `true` – response is filtered to the specified identifier.
-
-        - **VO (secondary education):** defaults to `false` – response covers the full Onderwijsaanbieder
-        scope.
-
-        This parameter is only relevant in combination with `orgId` and `orgIdType`.
-
-        When `orgMasterId` is used, this parameter must be absent or `false`.
-
-        It is the responsibility of the consuming party to verify whether the Source supports
-
-        filtering via this parameter before using it.
-
-        '
+      description: |-
+        Bepaalt of de response alleen de Employee-objecten bevat die horen bij de specifieke organisatie die met `orgId` en `orgIdType` is aangeduid, of alle Employee-objecten van de bijbehorende Onderwijsaanbieder.
+        - `true`: alleen Employee-objecten die horen bij de opgegeven secundaire identifier worden teruggegeven.
+        - `false`: alle Employee-objecten van de bijbehorende Onderwijsaanbieder worden teruggegeven (voor zover de autorisaties zijn ingericht).
+        Als de parameter ontbreekt, geldt een standaardwaarde per sector:
+        - **PO (primair onderwijs):** standaard `true`: de response wordt gefilterd op de opgegeven identifier.
+        - **VO (voortgezet onderwijs):** standaard `false`: de response omvat de volledige Onderwijsaanbieder.
+        Deze parameter is alleen relevant in combinatie met `orgId` en `orgIdType`.
+        Als `orgMasterId` wordt gebruikt, moet deze parameter ontbreken of `false` zijn.
+        De afnemende partij is ervoor verantwoordelijk na te gaan of de bron filteren via deze parameter ondersteunt, voordat zij die gebruikt.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Employee objects within a specified SchoolPeriod and
-        its corresponding schoolPeriodId.
+      description: Optioneel filter om alle Employee-objecten binnen een opgegeven schoolperiode (SchoolPeriod,
+        via schoolPeriodId) op te vragen.
     get:
       x-eduv-error-codes:
       - '2001'
@@ -549,8 +464,8 @@ paths:
       tags:
       - Administratiesysteem onderwijsmedewerker
       operationId: get-employees-for-school
-      description: Request all Employee objects including basic information (identifiers and names) for
-        a specified school.
+      description: Vraagt alle Employee-objecten met basisgegevens (identifiers en namen) van een opgegeven
+        school op.
       responses:
         '200':
           description: OK

@@ -52,6 +52,12 @@
     .enum-val { display: inline-block; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; margin: 1px 2px 1px 0; }
     .ref-link { font-family: monospace; font-size: 10px; color: #555; }
     .schema-desc { font-size: 11px; color: #555; line-height: 1.4; }
+    a.ref-link { text-decoration: none; } a.ref-link:hover { text-decoration: underline; }
+    .toc { columns: 3; font-size: 12px; margin: 0 0 24px; padding-left: 18px; }
+    .toc a { color: #555; text-decoration: none; font-family: monospace; }
+    .md-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    .md-table th, .md-table td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; }
+    .md-table th { background: #f7f7f7; }
 
     /* Contact footer */
     .footer { margin-top: 48px; font-size: 11px; color: #aaa; border-top: 1px solid #eee; padding-top: 12px; }
@@ -60,14 +66,14 @@
 <body>
 
 <h1>Employees API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 19 November 2026 &nbsp;|&nbsp; Bron: employees-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 11 December 2026 &nbsp;|&nbsp; Bron: employees-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v1.2.0-rc.1</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v1.2.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>1.2.0-rc.1</td></tr>
+<tr><td>Versie</td><td>1.2.0-rc.2</td></tr>
 <tr><td>Afkorting</td><td>EMP</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Doorgifte Administratie</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -77,7 +83,7 @@
 </table>
 
 <h2>Beschrijving</h2>
-<div class="description"><p>The Employees API is implemented by the <code>Administratiesysteem onderwijsmedewerker</code>.</p><p>Employee data is split into the following objects with corresponding attributes:</p><ul><li>Basic data: identifiers and name</li><li>Communication: email, phone, and mobile</li><li>Roles: organisation roles of the employee within the school</li></ul><p>Not all Employee attributes are available to all consuming reference components.<br>All objects have a different security scope which allows the <code>Administratiesysteem onderwijsmedewerker</code> to share the attributes only with the reference components that are allowed to receive the attributes.</p><p>All consuming reference components require consent to request data from the Employees API.<br>The Notifications API can be used by consuming reference components to receive notifications about new, modified, or deleted entities within the Employees API.</p><p>The Employees API has a scope of primary and secondary education. Vocational education is out of scope. For Vocational Education we advise to use the <a href="https://openonderwijsapi.nl/" target="_blank">Open Education API (OOAPI)</a>.</p></div>
+<div class="description"><p>De Employees API wordt geïmplementeerd door het <code>Administratiesysteem onderwijsmedewerker</code>.</p><p>De gegevens van een onderwijsmedewerker zijn verdeeld over de volgende objecten met bijbehorende attributen:</p><ul><li>Basisgegevens: identifiers en naam</li><li>Communicatie: e-mail, telefoon en mobiel</li><li>Rollen: organisatierollen van de onderwijsmedewerker binnen de school</li></ul><p>Niet alle attributen van een onderwijsmedewerker zijn beschikbaar voor alle afnemende referentiecomponenten.<br>Elk object heeft een eigen beveiligingsscope, zodat het <code>Administratiesysteem onderwijsmedewerker</code> de attributen alleen deelt met de referentiecomponenten die ze mogen ontvangen.</p><p>Alle afnemende referentiecomponenten hebben toestemming (consent) nodig om gegevens op te vragen bij de Employees API.<br>Met de Notifications API kunnen afnemende referentiecomponenten meldingen ontvangen over nieuwe, gewijzigde of verwijderde entiteiten in de Employees API.</p><p>De Employees API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de <a href="https://openonderwijsapi.nl/" target="_blank">Open Onderwijs API (OOAPI)</a>.</p><p><strong>Statuscodes Employees API (20xx)</strong></p><ul><li><code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.</li><li><code>2005</code> - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.</li><li><code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
   <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
@@ -99,213 +105,28 @@
 </table>
 
 <h2>Schemas</h2>
-<h3>Employee</h3>
-<div class="description"><p>The Employee object with its identifiers and name information.</p><p>Based on the scopes additional attributes can be included in this object.</p><h4>employee.communication</h4><p>Communication data of the Employee. For Employees this is the <code>e-mail</code> address, <code>phone</code> number or <code>mobile</code> phone number as provided by the School.</p><h4>employee.roles</h4><p><code>organisationRoles</code> of the Employee within the school.</p></div><div class="toelichting">Het object Employee beschrijft de identifiers, de namen van de onderwijsmedewerker en overige kenmerken. Dit object is beschikbaar vanuit de scope employee.basic.</div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userMasterIdentifier</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a User. For Students the ECK iD is used. For Employees this value is always empty: there is currently no primary identifier for Employees, only secondary identifiers (userIds) are used.</span></td>
-      <td><span class="schema-desc">De werkingsregel is dat de primaire identifier wordt gehanteerd in het object. Er is nog geen primaire identifier voor onderwijsmedewerkers: enkel secundaire identifiers (userIds) worden gehanteerd.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">userIds</span></td>
-      <td><span class="ref-link">→ array[Employee.userIds]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A secondary identifier for a User. This value is used whenever the primary identifier is not available. For Employees this value is mandatory.</span></td>
-      <td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt dan wordt naast het Id ook het Type gespecificeerd. Zie de pagina Identiteiten voor de toegestane secundaire identifiers.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">givenName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">preferredFirstName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">familyName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">familyNamePrefix</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">email</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">E-mail address hosted by school (e.g. L123456@school.nl).</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">phone</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Phone number as provided by the school.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">mobile</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Mobile phone number as provided by the school.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">organisationRoles</span></td>
-      <td><span class="ref-link">→ array[Employee.organisationRoles]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The organisation roles the Employee has within the organisation.</span></td>
-      <td><span class="schema-desc">Organisatiefuncties zijn een optioneel onderdeel van de Employees API. Op basis van expliciete behoeften in ketenprocessen kunnen deze functies worden benut.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">alias</span></td>
-      <td><span class="field-type">string (string)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">An additional field to distinct employees on screen who carry the same name.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: Conform openapi in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: Conform openapi in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-<h3>Employee.userIds</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">userIdType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span> <span class="enum-val">eckId</span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>Employee.organisationRoles</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">organisation</span></td>
-      <td><span class="ref-link">→ SchoolReference</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">organisationRole</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The organisation role the Employee has within the organisation.</span><div class="enum-list">enum: <span class="enum-val">administratief-medewerker</span> <span class="enum-val">applicatiebeheerder</span> <span class="enum-val">begeleider</span> <span class="enum-val">invalkracht</span> <span class="enum-val">ibp-er</span> <span class="enum-val">leermiddelencoordinator</span> <span class="enum-val">leraar</span> <span class="enum-val">mentor</span> <span class="enum-val">onderwijsbestuurder</span> <span class="enum-val">onderwijsdirecteur</span> <span class="enum-val">stagiair</span></div></td>
-      <td><span class="schema-desc">Er dient één organisatiefunctie gekozen te worden. De organisatiefuncties zijn gebaseerd op de functies zoals beschreven op de pagina Onderwijsorganisaties en actoren.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">beginDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The start date on which the role becomes active (inclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">endDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The end date on which the role becomes inactive (exclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>UserReference</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userMasterIdentifier</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a User. For Students the ECK iD is used. For Employees this value is always empty: there is currently no primary identifier for Employees, only secondary identifiers (userIds) are used.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">userIds</span></td>
-      <td><span class="ref-link">→ array[UserReference.userIds]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A secondary identifier for a User. This value is used whenever the primary identifier is not available. For Employees this value is mandatory.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>UserReference.userIds</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">userId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">userIdType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span> <span class="enum-val">eckId</span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>SchoolReference</h3>
-<div class="description"><p>A reference to a School organisation.</p></div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+<ul class="toc"><li><a href="#schema-SchoolReference">SchoolReference</a></li><li><a href="#schema-UserReference">UserReference</a></li><li><a href="#schema-Employee">Employee</a></li><li><a href="#schema-StatusResponse">StatusResponse</a></li></ul>
+<h3 id="schema-SchoolReference">SchoolReference</h3>
+<div class="description"><p>Referentie naar een onderwijsorganisatie (school).</p></div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">organisationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School. For Schools the <code>OnderwijsaanbiederId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">De primaire identifier van een school. Voor scholen wordt de <code>OnderwijsaanbiederId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">104A158</span></td>
     </tr>    <tr>
       <td><span class="field-name">organisationIds</span></td>
       <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>SchoolReference.organisationIds</h3>
+<h3 id="schema-SchoolReference.organisationIds">SchoolReference.organisationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -326,8 +147,194 @@
   </tbody>
 </table>
 
-<h3>StatusResponse</h3>
-<div class="description"><p>Functional status code and status message.</p></div>
+<h3 id="schema-UserReference">UserReference</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userMasterIdentifier</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt. Voor onderwijsmedewerkers is deze waarde altijd leeg: er is op dit moment geen primaire identifier voor onderwijsmedewerkers, alleen secundaire identifiers (userIds) worden gebruikt.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">userIds</span></td>
+      <td><span class="ref-link">→ array[UserReference.userIds]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. Voor onderwijsmedewerkers is deze waarde verplicht.</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-UserReference.userIds">UserReference.userIds</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">userIdType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span> <span class="enum-val">eckId</span></div></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Employee">Employee</h3>
+<div class="description"><p>Het object Employee met de identifiers en naamgegevens.</p><p>Afhankelijk van de scopes kunnen extra attributen in dit object worden opgenomen.</p><h4>employee.communication</h4><p>Communicatiegegevens van de onderwijsmedewerker: het e-mailadres (<code>email</code>), het vaste telefoonnummer (<code>phone</code>) of het mobiele telefoonnummer (<code>mobile</code>) zoals beschikbaar gesteld door de school.</p><h4>employee.roles</h4><p><code>organisationRoles</code> van de onderwijsmedewerker binnen de school.</p></div><div class="toelichting">Het object Employee beschrijft de identifiers, de namen van de onderwijsmedewerker en overige kenmerken. Dit object is beschikbaar vanuit de scope employee.basic.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userMasterIdentifier</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt. Voor onderwijsmedewerkers is deze waarde altijd leeg: er is op dit moment geen primaire identifier voor onderwijsmedewerkers, alleen secundaire identifiers (userIds) worden gebruikt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De werkingsregel is dat de primaire identifier wordt gehanteerd in het object. Er is nog geen primaire identifier voor onderwijsmedewerkers: enkel secundaire identifiers (userIds) worden gehanteerd.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">userIds</span></td>
+      <td><span class="ref-link">→ array[Employee.userIds]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. Voor onderwijsmedewerkers is deze waarde verplicht.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt dan wordt naast het Id ook het Type gespecificeerd. Zie de pagina Identiteiten voor de toegestane secundaire identifiers.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">givenName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De voornaam (of voornamen) van de onderwijsmedewerker.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">preferredFirstName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De roepnaam van de onderwijsmedewerker.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">familyName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De achternaam van de onderwijsmedewerker.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">familyNamePrefix</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het tussenvoegsel uit de achternaam van de onderwijsmedewerker.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">email</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het e-mailadres van de onderwijsmedewerker zoals beschikbaar gesteld door de onderwijsaanbieder (bijvoorbeeld L123456@school.nl).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">phone</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het vaste telefoonnummer van de onderwijsmedewerker zoals beschikbaar gesteld door de onderwijsaanbieder.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">mobile</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het mobiele telefoonnummer van de onderwijsmedewerker zoals beschikbaar gesteld door de onderwijsaanbieder.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">organisationRoles</span></td>
+      <td><span class="ref-link">→ array[Employee.organisationRoles]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een lijst met organisatierollen die de onderwijsmedewerker vervult bij onderwijsaanbieders.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Organisatiefuncties zijn een optioneel onderdeel van de Employees API. Op basis van expliciete behoeften in ketenprocessen kunnen deze functies worden benut.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">alias</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een extra kenmerk om onderwijsmedewerkers met dezelfde naam op het scherm te kunnen onderscheiden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-Employee.userIds">Employee.userIds</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">userId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">userIdType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">NEPPI</span> <span class="enum-val">BPI</span> <span class="enum-val">eduID</span> <span class="enum-val">NEPRI</span> <span class="enum-val">ASI</span> <span class="enum-val">eckId</span></div></td>
+      
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-Employee.organisationRoles">Employee.organisationRoles</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">organisation</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-SchoolReference">SchoolReference</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">organisationRole</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De organisatiefunctie die de onderwijsmedewerker vervult bij de onderwijsaanbieder.</span><div class="enum-list">enum: <span class="enum-val">administratief-medewerker</span> <span class="enum-val">applicatiebeheerder</span> <span class="enum-val">begeleider</span> <span class="enum-val">invalkracht</span> <span class="enum-val">ibp-er</span> <span class="enum-val">leermiddelencoordinator</span> <span class="enum-val">leraar</span> <span class="enum-val">mentor</span> <span class="enum-val">onderwijsbestuurder</span> <span class="enum-val">onderwijsdirecteur</span> <span class="enum-val">stagiair</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Er dient één organisatiefunctie gekozen te worden. De organisatiefuncties zijn gebaseerd op de functies zoals beschreven op de pagina Onderwijsorganisaties en actoren.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">beginDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Begindatum van de organisatiefunctie (inclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2022-07-31</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">endDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Einddatum van de organisatiefunctie (exclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2024-08-31</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-StatusResponse">StatusResponse</h3>
+<div class="description"><p>Functionele statuscode en statusmelding.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -335,13 +342,13 @@
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functional status code, as defined in &quot;Status- en foutcodes 1.0.0&quot;. Codes are sent as integers without leading zeros (0011 = 11).  Algemeen (00xx) - applies to every API:   * <code>0000</code> - OK: Bevraging succesvol (HTTP 200).   * <code>0001</code> - Created: Bericht heeft geleid tot registratie van een nieuwe entiteit (HTTP 201).   * <code>0002</code> - Accepted: Bericht geaccepteerd (HTTP 202).   * <code>0011</code> - Schema incorrect: Schemavalidatie niet succesvol (HTTP 400).   * <code>0012</code> - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion niet verwerken (HTTP 400).   * <code>0021</code> - scope required: Leverancier is niet geautoriseerd voor scope (HTTP 401).   * <code>0022</code> - consent required: Informatieobject van classificatie IV zonder geactiveerde gegevensdienst (HTTP 403).   * <code>0023</code> - school unknown: De client communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server (HTTP 400).   * <code>0099</code> - Overige reden: Vullingsregel: neem in statusMessage een beschrijving van de reden op.  Employees API (20xx):   * <code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.   * <code>2005</code> - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.   * <code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">See functional status messages within the Documentation.</span></td>
+      <td><span class="schema-desc">Zie de functionele statusmeldingen in de documentatie.</span></td>
       
     </tr>
   </tbody>
