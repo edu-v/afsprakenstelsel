@@ -52,6 +52,12 @@
     .enum-val { display: inline-block; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; margin: 1px 2px 1px 0; }
     .ref-link { font-family: monospace; font-size: 10px; color: #e07020; }
     .schema-desc { font-size: 11px; color: #555; line-height: 1.4; }
+    a.ref-link { text-decoration: none; } a.ref-link:hover { text-decoration: underline; }
+    .toc { columns: 3; font-size: 12px; margin: 0 0 24px; padding-left: 18px; }
+    .toc a { color: #e07020; text-decoration: none; font-family: monospace; }
+    .md-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    .md-table th, .md-table td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; }
+    .md-table th { background: #f7f7f7; }
 
     /* Contact footer */
     .footer { margin-top: 48px; font-size: 11px; color: #aaa; border-top: 1px solid #eee; padding-top: 12px; }
@@ -60,14 +66,14 @@
 <body>
 
 <h1>Education API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 19 November 2026 &nbsp;|&nbsp; Bron: education-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 11 December 2026 &nbsp;|&nbsp; Bron: education-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v1.3.0-rc.1</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v1.3.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>1.3.0-rc.1</td></tr>
+<tr><td>Versie</td><td>1.3.0-rc.2</td></tr>
 <tr><td>Afkorting</td><td>EDU</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Doorgifte Administratie</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -77,7 +83,7 @@
 </table>
 
 <h2>Beschrijving</h2>
-<div class="description"><p>The Education API is implemented by the <code>Administratiesysteem onderwijsdeelnemer</code>.</p><p>The Education API has the following objects:</p><ul><li>Organisation: school organisations</li><li>StudyOffering: the study units including the study year offered by a school</li><li>SubjectOffering: the subjects offered by a school</li></ul><p>These objects could be considered open data from the school. As a data owner, the school authorizes the exchange of this information towards suppliers.<br>A possible implementation for an <code>Administratiesysteem onderwijsdeelnemer</code> is to offer an <code>open data</code> option to the school.<br>This option means that a reference component that is allowed to consume the Education API to request data without the consent mechanism.</p><p>The Education API has a scope of primary and secondary education. Vocational education is out of scope. For Vocational Education we advise to use the <a href="https://openonderwijsapi.nl/" target="_blank">Open Education API (OOAPI)</a>.</p></div>
+<div class="description"><p>De Education API wordt geïmplementeerd door het <code>Administratiesysteem onderwijsdeelnemer</code>.</p><p>De Education API heeft de volgende objecten:</p><ul><li>Organisation: onderwijsorganisaties</li><li>StudyOffering: de opleidingseenheden, inclusief het leerjaar, die een school aanbiedt</li><li>SubjectOffering: de vakken die een school aanbiedt</li></ul><p>Deze objecten kunnen worden beschouwd als open data van de school. Als eigenaar van de gegevens geeft de school toestemming voor de uitwisseling van deze informatie met leveranciers.<br>Een mogelijke implementatie voor een <code>Administratiesysteem onderwijsdeelnemer</code> is de school een optie <code>open data</code> aan te bieden.<br>Met deze optie kan een referentiecomponent die de Education API mag afnemen gegevens opvragen zonder het toestemmingsmechanisme (consent).</p><p>De Education API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de <a href="https://openonderwijsapi.nl/" target="_blank">Open Onderwijs API (OOAPI)</a>.</p><p><strong>Statuscodes Education API (20xx)</strong></p><ul><li><code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.</li><li><code>2002</code> - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.</li><li><code>2003</code> - StudyOffering unknown: De aangeboden opleiding is onbekend.</li><li><code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.</li><li><code>2011</code> - Board unknown: De identifier van het bestuur is onbekend.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
   <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
@@ -117,63 +123,64 @@
 </table>
 
 <h2>Schemas</h2>
-<h3>Organisation</h3>
-<div class="description"><p>The Organisation object with its identifiers, name, board and locations information.</p></div><div class="toelichting">Het object Organisation beschrijft een onderwijsaanbieder die als administratieve eenheid beschikbaar is in het Administratiesysteem onderwijsdeelnemer.</div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+<ul class="toc"><li><a href="#schema-Organisation">Organisation</a></li><li><a href="#schema-BoardReference">BoardReference</a></li><li><a href="#schema-LocationReference">LocationReference</a></li><li><a href="#schema-StudyOffering">StudyOffering</a></li><li><a href="#schema-SubjectOffering">SubjectOffering</a></li><li><a href="#schema-SchoolReference">SchoolReference</a></li><li><a href="#schema-StatusResponse">StatusResponse</a></li></ul>
+<h3 id="schema-Organisation">Organisation</h3>
+<div class="description"><p>Het object Organisation met de identifiers, naam, besturen en locaties.</p></div><div class="toelichting">Het object Organisation beschrijft een onderwijsaanbieder die als administratieve eenheid beschikbaar is in het Administratiesysteem onderwijsdeelnemer.</div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">organisationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School. For Schools the <code>OnderwijsaanbiederId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      <td><span class="schema-desc">De primaire identifier geldt als de werkingsregel in het object. De OnderwijsaanbiederId is de primaire identifier voor onderwijsaanbieders. In uitzonderingssituaties kan een secundaire identifier worden gebruikt.</span></td>
+      <td><span class="schema-desc">De primaire identifier voor een onderwijsaanbieder. Voor scholen wordt de <code>OnderwijsaanbiederId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">104A158</span></td><td><span class="schema-desc">De primaire identifier geldt als de werkingsregel in het object. De OnderwijsaanbiederId is de primaire identifier voor onderwijsaanbieders. In uitzonderingssituaties kan een secundaire identifier worden gebruikt.</span></td>
     </tr>    <tr>
       <td><span class="field-name">organisationIds</span></td>
       <td><span class="ref-link">→ array[Organisation.organisationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      <td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt dan moet naast het Id ook het Type gespecificeerd worden. Zie de pagina Identiteiten voor de toegestane secundaire identifiers.</span></td>
+      <td><span class="schema-desc">Een lijst van secundaire identifiers die gehanteerd kan worden als de primaire identifier ontbreekt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt dan moet naast het Id ook het Type gespecificeerd worden. Zie de pagina Identiteiten voor de toegestane secundaire identifiers.</span></td>
     </tr>    <tr>
       <td><span class="field-name">name</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of the School.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">De naam van de onderwijsaanbieder.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">boards</span></td>
-      <td><span class="field-type">array[BoardReference]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-BoardReference">BoardReference</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The Boards this School belongs to.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Referenties naar de onderwijsbesturen waaronder deze onderwijsaanbieder valt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">locations</span></td>
-      <td><span class="field-type">array[LocationReference]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-LocationReference">LocationReference</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A list of all school locations of this organisation.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Referentie naar de onderwijslocaties waar deze onderwijsaanbieder onderwijs aanbiedt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dateCreated</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dateLastModified</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>Organisation.organisationIds</h3>
+<h3 id="schema-Organisation.organisationIds">Organisation.organisationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -194,226 +201,33 @@
   </tbody>
 </table>
 
-<h3>StudyOffering</h3>
-<div class="description"><p>The StudyOffering object with its identifiers, name, and metadata information.</p></div><div class="toelichting">Het object StudyOffering beschrijft de opleidingen op basis van de opleidingseenheden in combinatie met het leerjaar aangeboden door de onderwijsaanbieder. In het object worden verwijzingen gemaakt naar de waardelijsten die onder beheer zijn van de werkgroep Waardelijsten RIO.</div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">studyOfferingId</span></td>
-      <td><span class="field-type">string (uuid)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A unique identifier for this StudyOffering object. This is the GUID that Consumers will refer to when making API calls, or when needing to identify an object.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyOfferingName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name given by the School for this StudyOffering.</span></td>
-      <td><span class="schema-desc">Gymnasium brugklas</span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Official name of the study. - primary education: the <code>po-opleidingseenheden in RIO korte naam</code> name as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a> is used. - secondary education: the <code>korte naam</code> as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tab <code>Opleidingseenheden (volledig)</code>, is used.</span></td>
-      <td><span class="schema-desc">vwo-gymnasium-onderbouw</span></td><td><span class="schema-desc">Indien de AangebodenOpleiding erkend is dan is dit veld verplicht. Werkingsregel is om per sector de volgende waardelijsten te gebruiken: primair onderwijs: po-opleidingseenheden korte naam conform erkende opleiding in Waardenlijsten RIO-po, schooljaar 2026-2027; voortgezet onderwijs: korte naam conform Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01, tabblad Opleidingseenheden (volledig).</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyCode</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Accepteert 4 cijfers (0011) of 4 cijfers, een &#x27;O&#x27;, en weer 4 cijfers (1000O0020). Primair onderwijs (BO &amp; SO): opleidingseenheid code (9 karakters) conform <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a> Voortgezet onderwijs (VO &amp; VSO): opleidingseenheidcode (O-code, 9 karakters, bv. 1002O2254) conform <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Opleidingseenheden (volledig)</code>, kolom A</span><div class="enum-list">pattern: <span class="enum-val">^(\d{4}|\d{4}O\d{4})$</span></div></td>
-      <td><span class="schema-desc">1002O0222; 1000O0001</span></td><td><span class="schema-desc">Indien de AangebodenOpleiding erkend is dan is dit veld verplicht. Werkingsregel is om per sector de volgende waardelijsten te gebruiken: primair onderwijs (BO & SO): opleidingseenheidcode (9 karakters) conform Waardenlijsten RIO-po, schooljaar 2026-2027; voortgezet onderwijs (VO & VSO): opleidingseenheidcode (O-code, 9 karakters) conform Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01, tabblad Opleidingseenheden (volledig), kolom A. De twee formaten zijn ondubbelzinnig te onderscheiden op basis van lengte en structuur. Een afnemer kan beide correct interpreteren zonder risico op verwisseling.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyCharacteristics</span></td>
-      <td><span class="field-type">array[string]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Official characteristic of the study. - primary education: the <code>po-opleidingskenmerken</code> name as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingseenheden po</a> is used. - secondary education: the <code>vo-opleidingskenmerken</code> name as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingseenheden vo</a> is used.</span></td>
-      <td><span class="schema-desc">VERRIJKT_PROGRAMMA_VWO, PILOT_TPO, CULTUURPROFIEL_PO, HBGO</span></td><td><span class="schema-desc">Werkingsregel is om per sector de volgende waardelijsten te gebruiken: primair onderwijs: po-opleidingskenmerken conform waardelijst RIO po; voortgezet onderwijs: vo-opleidingskenmerken conform waardelijst RIO vo.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyLevel</span></td>
-      <td><span class="ref-link">→ StudyOffering.studyLevel</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Official level of the study. Primary and secondary education studyLevels are based on the <code>Niveau</code> as specified in <a href="https://opendata.slo.nl/curriculum/2026/api/v1/niveau/" target="_blank">SLO curriculum 2026</a></span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Formaat conform het Niveau van SLO curriculum 2026. Voor meer informatie zie Waardelijst onderwijsniveaus en leerjaren. Het gespecialiseerd onderwijs kan optioneel gebruik maken van dit attribuut. Uit het studyLevel valt op te maken dat de opleiding van het niveau speciaal onderwijs of voortgezet speciaal onderwijs is.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyYear</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The study year of this object.  Example values are: - Basisschool: 0, 1, 2, 3, 4, 5, 6, 7 or 8 - VMBO: 0, 1, 2, 3 or 4 - HAVO: 0, 1, 2, 3, 4 or 5 - VWO: 0, 1, 2, 3, 4, 5 or 6</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Dit attribuut specificeert het jaar van de opleiding. Bijvoorbeeld: basisonderwijs: 0, 1, 2, 3, 4, 5, 6, 7 of 8; VMBO: 1, 2, 3 of 4; HAVO: 1, 2, 3, 4 of 5; VWO: 1, 2, 3, 4, 5 of 6.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-<h3>StudyOffering.studyLevel</h3>
-<div class="description"><p>Official level of the study.<br>Primary and secondary education studyLevels are based on the <code>Niveau</code> as specified in <a href="https://opendata.slo.nl/curriculum/2026/api/v1/niveau/" target="_blank">SLO curriculum 2026</a></p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">studyLevelId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The uuid of the level.</span><div class="enum-list">pattern: <span class="enum-val">^[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}$</span></div></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">studyLevelPrefix</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The prefix of the level</span><div class="enum-list">pattern: <span class="enum-val">^[0-9]*$</span></div><div class="enum-list">minLength: <span class="enum-val">4</span></div><div class="enum-list">maxLength: <span class="enum-val">4</span></div></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">studyLevelName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of the level.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>SubjectOffering</h3>
-<div class="description"><p>The SubjectOffering object with its identifiers, name, and metadata information.</p></div><div class="toelichting">Het object SubjectOffering beschrijft de vakken aangeboden door de onderwijsaanbieder. In het object worden verwijzingen gemaakt naar de waardelijsten die onder beheer zijn van de werkgroep Waardelijsten RIO.</div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">subjectOfferingId</span></td>
-      <td><span class="field-type">string (uuid)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A unique identifier for this SubjectOffering object. This is the GUID that Consumers will refer to when making API calls, or when needing to identify an object.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">subjectOfferingName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name given by the School to this SubjectOffering.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">subjectOfferingAbbr</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Abbreviation of the SubjectOffering name.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">subjectCode</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Official code of the subject. For primary and secondary education: the <code>Prefix</code> as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01</a>, tab <code>Leermiddelenketen</code>, column C, is used. Note: a Prefix can belong to more than one subject, so the subjectCode does not always identify a single subject.</span></td>
-      <td><span class="schema-desc">Indien het vak onderdeel is van het curriculum uit een opleiding dan is dit veld verplicht. Werkingsregel is de Prefix conform Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01, tabblad Leermiddelenketen, kolom C.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyOfferings</span></td>
-      <td><span class="field-type">array[string]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc">Verwijzing naar studyOfferingId. Indien het vak onderdeel is van het curriculum uit een opleiding dan is dit veld verplicht.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>SchoolReference</h3>
-<div class="description"><p>A reference to a School organisation.</p></div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+<h3 id="schema-BoardReference">BoardReference</h3>
+<div class="description"><p>Referentie naar een onderwijsbestuur.</p></div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">organisationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School. For Schools the <code>OnderwijsaanbiederId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">organisationIds</span></td>
-      <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>SchoolReference.organisationIds</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">organisationId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">organisationIdType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">OIE_CODE</span> <span class="enum-val">BP_ID</span> <span class="enum-val">DD_ID</span> <span class="enum-val">AS_ID</span> <span class="enum-val">V_ID</span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>BoardReference</h3>
-<div class="description"><p>A reference to a School Board organisation.</p></div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">organisationMasterIdentifier</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School Board. For boards the <code>OnderwijsbestuurId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">De primaire identifier van een onderwijsbestuur. Voor besturen wordt de <code>OnderwijsbestuurId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">106B996</span></td>
     </tr>    <tr>
       <td><span class="field-name">organisationIds</span></td>
       <td><span class="ref-link">→ array[BoardReference.organisationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School Board. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
+      <td><span class="schema-desc">Een secundaire identifier van het onderwijsbestuur. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">name</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of the School Board.</span></td>
-      
+      <td><span class="schema-desc">De naam van het onderwijsbestuur.</span></td>
+      <td><span class="schema-desc">Stichting Flores Onderwijs</span></td>
     </tr>
   </tbody>
 </table>
-<h3>BoardReference.organisationIds</h3>
+<h3 id="schema-BoardReference.organisationIds">BoardReference.organisationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -434,33 +248,33 @@
   </tbody>
 </table>
 
-<h3>LocationReference</h3>
-<div class="description"><p>A reference to a School location.</p></div>
+<h3 id="schema-LocationReference">LocationReference</h3>
+<div class="description"><p>Referentie naar een onderwijslocatie van een school.</p></div>
 <div class="toelichting">Indien locationMasterIdentifier leeg: verplicht: locationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">locationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for the School location. For School locations the <code>Onderwijslocatiecode</code> is used. (either locationMasterIdentifier or locationIds is required)</span></td>
-      
+      <td><span class="schema-desc">De primaire identifier van de onderwijslocatie. Voor onderwijslocaties wordt de <code>Onderwijslocatiecode</code> gebruikt. (locationMasterIdentifier of locationIds is verplicht)</span></td>
+      <td><span class="schema-desc">112X995</span></td>
     </tr>    <tr>
       <td><span class="field-name">locationIds</span></td>
       <td><span class="ref-link">→ array[LocationReference.locationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School location. This value is used whenever the primary identifier is not available. (either locationMasterIdentifier or locationIds is required)</span></td>
-      
+      <td><span class="schema-desc">Een secundaire identifier van de onderwijslocatie. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (locationMasterIdentifier of locationIds is verplicht)</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">name</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of the School location.</span></td>
-      
+      <td><span class="schema-desc">De naam van de onderwijslocatie.</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>LocationReference.locationIds</h3>
+<h3 id="schema-LocationReference.locationIds">LocationReference.locationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -481,8 +295,201 @@
   </tbody>
 </table>
 
-<h3>StatusResponse</h3>
-<div class="description"><p>Functional status code and status message.</p></div>
+<h3 id="schema-StudyOffering">StudyOffering</h3>
+<div class="description"><p>Het object StudyOffering (AangebodenOpleiding) met de identifiers, naam en metadata.</p></div><div class="toelichting">Het object StudyOffering beschrijft de opleidingen op basis van de opleidingseenheden in combinatie met het leerjaar aangeboden door de onderwijsaanbieder. In het object worden verwijzingen gemaakt naar de waardelijsten die onder beheer zijn van de werkgroep Waardelijsten RIO.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">studyOfferingId</span></td>
+      <td><span class="field-type">string (uuid)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een unieke identifier voor het object. Dit is de GUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyOfferingName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De naam die de onderwijsaanbieder heeft gegeven aan deze AangebodenOpleiding.</span></td>
+      <td><span class="schema-desc">Gymnasium brugklas</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De opleidingseenheid korte naam erkende opleiding die van toepassing is op deze AangebodenOpleiding. - primair onderwijs: de <code>po-opleidingseenheden in RIO korte naam</code> zoals gespecificeerd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a>. - voortgezet onderwijs: de <code>korte naam</code> zoals gespecificeerd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Opleidingseenheden (volledig)</code>.</span></td>
+      <td><span class="schema-desc">vwo-gymnasium-onderbouw</span></td><td><span class="schema-desc">Indien de AangebodenOpleiding erkend is dan is dit veld verplicht. Werkingsregel is om per sector de volgende waardelijsten te gebruiken: primair onderwijs: po-opleidingseenheden korte naam conform erkende opleiding in Waardenlijsten RIO-po, schooljaar 2026-2027; voortgezet onderwijs: korte naam conform Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01, tabblad Opleidingseenheden (volledig).</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyCode</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Accepteert 4 cijfers (0011) of 4 cijfers, een &#x27;O&#x27;, en weer 4 cijfers (1000O0020). Primair onderwijs (BO &amp; SO): opleidingseenheid code (9 karakters) conform <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a> Voortgezet onderwijs (VO &amp; VSO): opleidingseenheidcode (O-code, 9 karakters, bv. 1002O2254) conform <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Opleidingseenheden (volledig)</code>, kolom A</span><div class="enum-list">pattern: <span class="enum-val">^(\d{4}|\d{4}O\d{4})$</span></div></td>
+      <td><span class="schema-desc">1002O0222; 1000O0001</span></td><td><span class="schema-desc">Indien de AangebodenOpleiding erkend is dan is dit veld verplicht. Werkingsregel is om per sector de volgende waardelijsten te gebruiken: primair onderwijs (BO &amp; SO): opleidingseenheidcode (9 karakters) conform Waardenlijsten RIO-po, schooljaar 2026-2027; voortgezet onderwijs (VO &amp; VSO): opleidingseenheidcode (O-code, 9 karakters) conform Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01, tabblad Opleidingseenheden (volledig), kolom A. De twee formaten zijn ondubbelzinnig te onderscheiden op basis van lengte en structuur. Een afnemer kan beide correct interpreteren zonder risico op verwisseling.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyCharacteristics</span></td>
+      <td><span class="field-type">array[string]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De opleidingskenmerken van deze AangebodenOpleiding. - primair onderwijs: de naam van de <code>po-opleidingskenmerken</code> zoals gespecificeerd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingseenheden po</a>. - voortgezet onderwijs: de naam van de <code>vo-opleidingskenmerken</code> zoals gespecificeerd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingseenheden vo</a>.</span></td>
+      <td><span class="schema-desc">VERRIJKT_PROGRAMMA_VWO, PILOT_TPO, CULTUURPROFIEL_PO, HBGO</span></td><td><span class="schema-desc">Werkingsregel is om per sector de volgende waardelijsten te gebruiken: primair onderwijs: po-opleidingskenmerken conform waardelijst RIO po; voortgezet onderwijs: vo-opleidingskenmerken conform waardelijst RIO vo.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyLevel</span></td>
+      <td><span class="ref-link">→ StudyOffering.studyLevel</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het onderwijsniveau van deze AangebodenOpleiding. Voor primair en voortgezet onderwijs is het onderwijsniveau gebaseerd op het <code>Niveau</code> zoals gespecificeerd in <a href="https://opendata.slo.nl/curriculum/2026/api/v1/niveau/" target="_blank">SLO curriculum 2026</a>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Formaat conform het Niveau van SLO curriculum 2026. Voor meer informatie zie Waardelijst onderwijsniveaus en leerjaren. Het gespecialiseerd onderwijs kan optioneel gebruik maken van dit attribuut. Uit het studyLevel valt op te maken dat de opleiding van het niveau speciaal onderwijs of voortgezet speciaal onderwijs is.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyYear</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het opleidingsjaar van deze AangebodenOpleiding.  Voorbeeldwaarden: - Basisschool: 0, 1, 2, 3, 4, 5, 6, 7 of 8 - VMBO: 0, 1, 2, 3 of 4 - HAVO: 0, 1, 2, 3, 4 of 5 - VWO: 0, 1, 2, 3, 4, 5 of 6</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Dit attribuut specificeert het jaar van de opleiding. Bijvoorbeeld: basisonderwijs: 0, 1, 2, 3, 4, 5, 6, 7 of 8; VMBO: 1, 2, 3 of 4; HAVO: 1, 2, 3, 4 of 5; VWO: 1, 2, 3, 4, 5 of 6.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-StudyOffering.studyLevel">StudyOffering.studyLevel</h3>
+<div class="description"><p>Het onderwijsniveau van deze AangebodenOpleiding.<br>Voor primair en voortgezet onderwijs is het onderwijsniveau gebaseerd op het <code>Niveau</code> zoals gespecificeerd in <a href="https://opendata.slo.nl/curriculum/2026/api/v1/niveau/" target="_blank">SLO curriculum 2026</a>.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">studyLevelId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De uuid van het niveau.</span><div class="enum-list">pattern: <span class="enum-val">^[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}$</span></div></td>
+      <td><span class="schema-desc">cb61531d-61eb-4412-a52f-ca065ca37e39</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyLevelPrefix</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De prefix van het niveau.</span><div class="enum-list">pattern: <span class="enum-val">^[0-9]*$</span></div><div class="enum-list">minLength: <span class="enum-val">4</span></div><div class="enum-list">maxLength: <span class="enum-val">4</span></div></td>
+      <td><span class="schema-desc">4205</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyLevelName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De naam van het niveau.</span></td>
+      <td><span class="schema-desc">havo 5</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-SubjectOffering">SubjectOffering</h3>
+<div class="description"><p>Het object SubjectOffering (AangebodenVak) met de identifiers, naam en metadata.</p></div><div class="toelichting">Het object SubjectOffering beschrijft de vakken aangeboden door de onderwijsaanbieder. In het object worden verwijzingen gemaakt naar de waardelijsten die onder beheer zijn van de werkgroep Waardelijsten RIO.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">subjectOfferingId</span></td>
+      <td><span class="field-type">string (uuid)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een unieke identifier voor het object. Dit is de GUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">subjectOfferingName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De naam die de onderwijsaanbieder heeft gegeven aan dit vak.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">subjectOfferingAbbr</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De afkorting voor dit vak.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">subjectCode</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De vakcode voor dit vak. Voor primair en voortgezet onderwijs wordt de <code>Prefix</code> gebruikt zoals gespecificeerd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Leermiddelenketen</code>, kolom C. Let op: een Prefix kan bij meer dan één vak horen, dus de subjectCode identificeert niet altijd één vak.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Indien het vak onderdeel is van het curriculum uit een opleiding dan is dit veld verplicht. Werkingsregel is de Prefix conform Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01, tabblad Leermiddelenketen, kolom C.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyOfferings</span></td>
+      <td><span class="field-type">array[string]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar studyOfferingId. Indien het vak onderdeel is van het curriculum uit een opleiding dan is dit veld verplicht.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-SchoolReference">SchoolReference</h3>
+<div class="description"><p>Referentie naar een onderwijsorganisatie (school).</p></div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">organisationMasterIdentifier</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De primaire identifier van een school. Voor scholen wordt de <code>OnderwijsaanbiederId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">104A158</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">organisationIds</span></td>
+      <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-SchoolReference.organisationIds">SchoolReference.organisationIds</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">organisationId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">organisationIdType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">OIE_CODE</span> <span class="enum-val">BP_ID</span> <span class="enum-val">DD_ID</span> <span class="enum-val">AS_ID</span> <span class="enum-val">V_ID</span></div></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-StatusResponse">StatusResponse</h3>
+<div class="description"><p>Functionele statuscode en statusmelding.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -490,13 +497,13 @@
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functional status code, as defined in &quot;Status- en foutcodes 1.0.0&quot;. Codes are sent as integers without leading zeros (0011 = 11).  Algemeen (00xx) - applies to every API:   * <code>0000</code> - OK: Bevraging succesvol (HTTP 200).   * <code>0001</code> - Created: Bericht heeft geleid tot registratie van een nieuwe entiteit (HTTP 201).   * <code>0002</code> - Accepted: Bericht geaccepteerd (HTTP 202).   * <code>0011</code> - Schema incorrect: Schemavalidatie niet succesvol (HTTP 400).   * <code>0012</code> - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion niet verwerken (HTTP 400).   * <code>0021</code> - scope required: Leverancier is niet geautoriseerd voor scope (HTTP 401).   * <code>0022</code> - consent required: Informatieobject van classificatie IV zonder geactiveerde gegevensdienst (HTTP 403).   * <code>0023</code> - school unknown: De client communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server (HTTP 400).   * <code>0099</code> - Overige reden: Vullingsregel: neem in statusMessage een beschrijving van de reden op.  Education API (20xx):   * <code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.   * <code>2002</code> - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.   * <code>2003</code> - StudyOffering unknown: De aangeboden opleiding is onbekend.   * <code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.   * <code>2011</code> - Board unknown: De identifier van de board is onbekend.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">See functional status messages within the Documentation.</span></td>
+      <td><span class="schema-desc">Zie de functionele statusmeldingen in de documentatie.</span></td>
       
     </tr>
   </tbody>
