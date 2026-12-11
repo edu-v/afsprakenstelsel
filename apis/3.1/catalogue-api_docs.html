@@ -52,6 +52,12 @@
     .enum-val { display: inline-block; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; margin: 1px 2px 1px 0; }
     .ref-link { font-family: monospace; font-size: 10px; color: #1a7a4a; }
     .schema-desc { font-size: 11px; color: #555; line-height: 1.4; }
+    a.ref-link { text-decoration: none; } a.ref-link:hover { text-decoration: underline; }
+    .toc { columns: 3; font-size: 12px; margin: 0 0 24px; padding-left: 18px; }
+    .toc a { color: #1a7a4a; text-decoration: none; font-family: monospace; }
+    .md-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    .md-table th, .md-table td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; }
+    .md-table th { background: #f7f7f7; }
 
     /* Contact footer */
     .footer { margin-top: 48px; font-size: 11px; color: #aaa; border-top: 1px solid #eee; padding-top: 12px; }
@@ -60,14 +66,14 @@
 <body>
 
 <h1>Catalogue API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 19 November 2026 &nbsp;|&nbsp; Bron: catalogue-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 11 December 2026 &nbsp;|&nbsp; Bron: catalogue-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v2.2.0-rc.1</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v2.2.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>2.2.0-rc.1</td></tr>
+<tr><td>Versie</td><td>2.2.0-rc.2</td></tr>
 <tr><td>Afkorting</td><td>CAT</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Verwerven en in gebruik nemen</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -77,7 +83,7 @@
 </table>
 
 <h2>Beschrijving</h2>
-<div class="description"><p>The Catalogue API is implemented by the publisher or reseller of learning materials.</p><p>The Catalogue API is the source of Product information and provides GET endpoints to receive the latest state.</p><p>Two entities are available to Consumers of the Catalogue API:</p><ul><li><strong>Product</strong>: the full set of attributes including metadata, media, licensing, pricing, and payment information, especially useful for the <code>Overkoepelende leermiddelencatalogus</code>, <code>Selectieomgeving leermiddelen</code>, and <code>Bestelomgeving leermiddelen</code>.</li><li><strong>ProductInfo</strong>: a smaller subset of attributes focused on displaying the product within a portal, especially useful for the <code>Leermiddelenportaal</code> and <code>Onderwijsleeromgeving</code></li></ul><p>In a future version the Notifications API can be used to notify Consumers of the Catalogue API whenever a Product changes (new, update or delete).</p></div>
+<div class="description"><p>De Catalogue API wordt geïmplementeerd door de uitgever of de verkoper van leermiddelen.</p><p>De Catalogue API is de bron van productinformatie en biedt GET-endpoints om de actuele stand op te halen.</p><p>Voor afnemers van de Catalogue API zijn twee entiteiten beschikbaar:</p><ul><li><strong>Product</strong>: de volledige set attributen, inclusief metadata, media, licentie-, prijs- en betaalinformatie. Vooral bruikbaar voor de <code>Overkoepelende leermiddelencatalogus</code>, de <code>Selectieomgeving leermiddelen</code> en de <code>Bestelomgeving leermiddelen</code>.</li><li><strong>ProductInfo</strong>: een kleinere subset van attributen, gericht op het tonen van het product in een portaal. Vooral bruikbaar voor het <code>Leermiddelenportaal</code> en de <code>Onderwijsleeromgeving</code>.</li></ul><p>In een toekomstige versie kan de Notifications API gebruikt worden om afnemers van de Catalogue API te informeren als een product wijzigt (nieuw, gewijzigd of verwijderd).</p><p><strong>Statuscodes Catalogue API (30xx)</strong></p><ul><li><code>3001</code> - Product unknown: De identifier van het Product is onbekend.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
   <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
@@ -111,267 +117,268 @@
 </table>
 
 <h2>Schemas</h2>
-<h3>Product</h3>
-<div class="description"><p>A product that is available for selection within a <code>Bestelomgeving leermiddelen</code>, <code>Selectieomgeving leermiddelen</code>, and <code>Overkoepelende leermiddelencatalogus</code>. This entity captures all information needed for presentation, selection and optionally sale.</p></div><div class="toelichting">Een product dat beschikbaar is voor selectie binnen een Bestelomgeving leermiddelen, Selectieomgeving leermiddelen en Overkoepelende leermiddelencatalogus. Dit object bevat alle informatie voor presentatie, selectie en optioneel verkoop.</div>
+<ul class="toc"><li><a href="#schema-Product">Product</a></li><li><a href="#schema-ProductID">ProductID</a></li><li><a href="#schema-CourseReference">CourseReference</a></li><li><a href="#schema-Study">Study</a></li><li><a href="#schema-Subject">Subject</a></li><li><a href="#schema-SchoolSizePrice">SchoolSizePrice</a></li><li><a href="#schema-TierPrice">TierPrice</a></li><li><a href="#schema-Media">Media</a></li><li><a href="#schema-StatusResponse">StatusResponse</a></li><li><a href="#schema-ProductInfo">ProductInfo</a></li></ul>
+<h3 id="schema-Product">Product</h3>
+<div class="description"><p>Een product dat beschikbaar is voor selectie in een <code>Bestelomgeving leermiddelen</code>, <code>Selectieomgeving leermiddelen</code> en <code>Overkoepelende leermiddelencatalogus</code>. Deze entiteit bevat alle informatie die nodig is voor presentatie, selectie en eventueel verkoop.</p></div><div class="toelichting">Een product dat beschikbaar is voor selectie binnen een Bestelomgeving leermiddelen, Selectieomgeving leermiddelen en Overkoepelende leermiddelencatalogus. Dit object bevat alle informatie voor presentatie, selectie en optioneel verkoop.</div>
 <div class="toelichting">Indien forSale = true: verplicht: price, paymentModels</div><div class="toelichting">Indien niet (type = physical): verplicht: licensePeriod, activationPeriod</div><div class="toelichting">Indien type = physical: verplicht: physicalInfo</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">productId</span></td>
-      <td><span class="ref-link">→ ProductID</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-ProductID">ProductID</a></span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The unique identifier for this product. For all products that are forSale an EAN or ISBN number is provided. For all other Products a uuid is generated by the provider of the product.</span></td>
-      <td><span class="schema-desc">Voor verkoopbare producten: ISBN of EAN. Voor overige producten: uuid. Waarde mag niet wijzigen.</span></td>
+      <td><span class="schema-desc">De unieke identifier voor het product. Voor alle producten die verkoopbaar zijn (forSale) is dit een EAN- of ISBN-nummer. Voor alle andere producten genereert de aanbieder van het product een uuid.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Voor verkoopbare producten: ISBN of EAN. Voor overige producten: uuid. Waarde mag niet wijzigen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">publisher</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Name of the organisation supplying and providing the product: the <code>Leermiddelenaanbieder</code>.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Naam van de organisatie die het leermiddel aanbiedt en exploiteert: de <code>Leermiddelenaanbieder</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">reseller</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Name of the organisation reselling the product: the <code>Leermiddelenverkoper</code>. This field is only mandatory when this Catalogue API is provided by the reseller.</span></td>
-      <td><span class="schema-desc">Verplicht zodra de Catalogue API wordt aangeboden door een Leermiddelenverkoper.</span></td>
+      <td><span class="schema-desc">Naam van de organisatie die de rol van leermiddelenverkoper vervult: de <code>Leermiddelenverkoper</code>. Dit veld is alleen verplicht als deze Catalogue API door de verkoper wordt aangeboden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht zodra de Catalogue API wordt aangeboden door een Leermiddelenverkoper.</span></td>
     </tr>    <tr>
       <td><span class="field-name">type</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Type of product. In case the product consists of both physical and digital products, the value combi is chosen.</span><div class="enum-list">enum: <span class="enum-val">physical</span> <span class="enum-val">digital</span> <span class="enum-val">combi</span></div></td>
-      <td><span class="schema-desc">Waarde combi bij combi-product (fysiek + digitaal). Waarde physical/digital bij enkel fysiek/digitaal. Waarde mag niet wijzigen.</span></td>
+      <td><span class="schema-desc">Typeaanduiding voor het product. Bestaat het product uit zowel fysieke als digitale producten, dan wordt de waarde combi gekozen.</span><div class="enum-list">enum: <span class="enum-val">physical</span> <span class="enum-val">digital</span> <span class="enum-val">combi</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde combi bij combi-product (fysiek + digitaal). Waarde physical/digital bij enkel fysiek/digitaal. Waarde mag niet wijzigen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Lifecycle status of the product.</span><div class="enum-list">enum: <span class="enum-val">not-yet-available</span> <span class="enum-val">limited-available</span> <span class="enum-val">available</span> <span class="enum-val">temporary-not-available</span> <span class="enum-val">no-longer-available</span> <span class="enum-val">will-never-be-available</span> <span class="enum-val">not-available-or-usable</span></div></td>
-      <td><span class="schema-desc">Conform levenscyclus van Leermiddel, zie pagina Producten, Aanspraken en Licenties.</span></td>
+      <td><span class="schema-desc">Status uit de levenscyclus van een leermiddel waarin dit product zich bevindt.</span><div class="enum-list">enum: <span class="enum-val">not-yet-available</span> <span class="enum-val">limited-available</span> <span class="enum-val">available</span> <span class="enum-val">temporary-not-available</span> <span class="enum-val">no-longer-available</span> <span class="enum-val">will-never-be-available</span> <span class="enum-val">not-available-or-usable</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform levenscyclus van Leermiddel, zie pagina Producten, Aanspraken en Licenties.</span></td>
     </tr>    <tr>
       <td><span class="field-name">forSale</span></td>
       <td><span class="field-type">boolean</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">True if the product is forSale. False if the product is not for sale (e.g. for Demo products or Digital products that are only sold as a Combi or Set)</span></td>
-      <td><span class="schema-desc">False zodra het product niet te verkopen is (bijv. demo-producten). Waarde mag niet wijzigen.</span></td>
+      <td><span class="schema-desc">Indicatie of het product verkoopbaar is. True als het product verkoopbaar is. False als het product niet verkoopbaar is (bijvoorbeeld demoproducten of digitale producten die alleen als combi of set verkocht worden).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">False zodra het product niet te verkopen is (bijv. demo-producten). Waarde mag niet wijzigen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">saleUnitSize</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The number of units within this product. For example this value is 5 for a set of five physical books.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
-      <td><span class="schema-desc">Waarde >= 1</span></td>
+      <td><span class="schema-desc">Verkoopeenheid: het aantal exemplaren van het (mogelijk samengestelde) product dat als eenheid wordt verkocht. Voor een set van vijf fysieke boeken is deze waarde bijvoorbeeld 5.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde &gt;= 1</span></td>
     </tr>    <tr>
       <td><span class="field-name">isConsumptionProduct</span></td>
       <td><span class="field-type">boolean</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">True if the product is <code>verbruiksmateriaal</code>.</span></td>
-      <td><span class="schema-desc">Voor digitaal materiaal met licentie voor bepaalde tijd: True. Voor onbepaalde tijd: False.</span></td>
+      <td><span class="schema-desc">Indicatie of het product verbruiksmateriaal betreft. Verbruiksmateriaal gaat slechts een door de aanbieder gestelde periode mee.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Voor digitaal materiaal met licentie voor bepaalde tijd: True. Voor onbepaalde tijd: False.</span></td>
     </tr>    <tr>
       <td><span class="field-name">name</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Name of the Product</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Benaming voor het product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">productFamilyName</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Name of the Product Family this Product belongs to.</span></td>
-      <td><span class="schema-desc">Verplicht voor alle leermiddelen die onderdeel zijn van een methode-familie.</span></td>
+      <td><span class="schema-desc">De naam van de productfamilie waar dit product onderdeel van is.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht voor alle leermiddelen die onderdeel zijn van een methode-familie.</span></td>
     </tr>    <tr>
       <td><span class="field-name">edition</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The issue (In Dutch: nummer) and version (In Dutch: Druk) of the product.</span></td>
-      <td><span class="schema-desc">Formaat: Nr + "Druk". Kan ook versie, schooljaar of verschijningsjaar zijn.</span></td>
+      <td><span class="schema-desc">Het nummer (issue) en de druk (version) van het product.</span></td>
+      <td><span class="schema-desc">Nr + Druk</span></td><td><span class="schema-desc">Formaat: Nr + &quot;Druk&quot;. Kan ook versie, schooljaar of verschijningsjaar zijn.</span></td>
     </tr>    <tr>
       <td><span class="field-name">productUsages</span></td>
       <td><span class="field-type">array[string]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The intended product usage. Values are in Dutch for backwards compatibility. This field is on the Edu-V backlog and will be revised and completed in a future version.</span><div class="enum-list">enum: <span class="enum-val">leerboek</span> <span class="enum-val">werkboek</span> <span class="enum-val">leerwerkboek</span> <span class="enum-val">examenbundel</span> <span class="enum-val">oefenmateriaal</span> <span class="enum-val">naslagwerk</span> <span class="enum-val">docentenmateriaal</span> <span class="enum-val">toets</span> <span class="enum-val">examen</span> <span class="enum-val">anders</span></div></td>
-      <td><span class="schema-desc">Waardelijst overgenomen uit ECK DT CatalogService, uitgebreid met docentenmateriaal/toets/examen.</span></td>
+      <td><span class="schema-desc">Aanduiding in welke vorm het product gebruikt kan worden. De waarden zijn Nederlands voor achterwaartse compatibiliteit. Dit veld staat op de Edu-V-backlog en wordt in een toekomstige versie herzien en aangevuld.</span><div class="enum-list">enum: <span class="enum-val">leerboek</span> <span class="enum-val">werkboek</span> <span class="enum-val">leerwerkboek</span> <span class="enum-val">examenbundel</span> <span class="enum-val">oefenmateriaal</span> <span class="enum-val">naslagwerk</span> <span class="enum-val">docentenmateriaal</span> <span class="enum-val">toets</span> <span class="enum-val">examen</span> <span class="enum-val">anders</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waardelijst overgenomen uit ECK DT CatalogService, uitgebreid met docentenmateriaal/toets/examen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">intendedEndUserRole</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The intended end users of the product, being one of: - student - educator (e.g. teachers, coaches or assistants) - administrator</span><div class="enum-list">enum: <span class="enum-val">student</span> <span class="enum-val">educator</span> <span class="enum-val">administrator</span></div></td>
-      <td><span class="schema-desc">student sluit educator niet uit; educator sluit student wel uit; administrator is gericht op beheerders.</span></td>
+      <td><span class="schema-desc">Indicatie voor welke eindgebruiker het product bedoeld is, een van: - student - educator (bijvoorbeeld docenten, coaches of onderwijsassistenten) - administrator</span><div class="enum-list">enum: <span class="enum-val">student</span> <span class="enum-val">educator</span> <span class="enum-val">administrator</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">student sluit educator niet uit; educator sluit student wel uit; administrator is gericht op beheerders.</span></td>
     </tr>    <tr>
       <td><span class="field-name">courseReferences</span></td>
-      <td><span class="field-type">array[CourseReference]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-CourseReference">CourseReference</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Reference to this products course detailed description</span></td>
-      <td><span class="schema-desc">Blijft leeg voor een set van digitale leermiddelen. Verwijzingen mogen niet wijzigen (foutcorrecties uitgezonderd).</span></td>
+      <td><span class="schema-desc">Referentie naar de LeermiddelStructuurBeschrijvingen die onderdeel zijn van dit product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Blijft leeg voor een set van digitale leermiddelen. Verwijzingen mogen niet wijzigen (foutcorrecties uitgezonderd).</span></td>
     </tr>    <tr>
       <td><span class="field-name">studies</span></td>
-      <td><span class="field-type">array[Study]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Study">Study</a>]</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The studies and study years that this product is targeted at.</span></td>
-      <td><span class="schema-desc">Vullen conform de waardelijst afspraken voor opleidingen, opleidingsjaren en niveaus.</span></td>
+      <td><span class="schema-desc">De opleidingen waarop dit product gericht is. Het leerjaar is onderdeel van het onderwijsniveau (zie <code>studyLevels</code>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Vullen conform de waardelijst afspraken voor opleidingen, opleidingsjaren en niveaus.</span></td>
     </tr>    <tr>
       <td><span class="field-name">subjects</span></td>
-      <td><span class="field-type">array[Subject]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Subject">Subject</a>]</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The subjects that this product is targeted at.</span></td>
-      <td><span class="schema-desc">Vullen conform de waardelijst afspraken voor vakken.</span></td>
+      <td><span class="schema-desc">De vakken waarop dit product gericht is.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Vullen conform de waardelijst afspraken voor vakken.</span></td>
     </tr>    <tr>
       <td><span class="field-name">price</span></td>
       <td><span class="ref-link">→ array[Product.price]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Public List price of the Product. It is possible to include historic and future prices for a product (e.g. for Indexation). When applicable, include the historic price (t-1), the current price (t) and the future price (t+1).</span></td>
-      <td><span class="schema-desc">Verplicht bij forSale = true.</span></td>
+      <td><span class="schema-desc">De algemene verkoopprijs (publieke catalogusprijs) voor het product. Historische en toekomstige prijzen kunnen worden opgenomen (bijvoorbeeld voor indexatie). Neem waar van toepassing de historische prijs (t-1), de huidige prijs (t) en de toekomstige prijs (t+1) op.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht bij forSale = true.</span></td>
     </tr>    <tr>
       <td><span class="field-name">paymentModels</span></td>
       <td><span class="field-type">array[string]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The payment models applicable to this Product.</span><div class="enum-list">enum: <span class="enum-val">pre-paid</span> <span class="enum-val">post-paid</span> <span class="enum-val">periodically-paid</span></div></td>
-      <td><span class="schema-desc">Verplicht als het product te verkopen is (forSale = true).</span></td>
+      <td><span class="schema-desc">De betaalmodellen die voor dit product ondersteund worden.</span><div class="enum-list">enum: <span class="enum-val">pre-paid</span> <span class="enum-val">post-paid</span> <span class="enum-val">periodically-paid</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht als het product te verkopen is (forSale = true).</span></td>
     </tr>    <tr>
       <td><span class="field-name">licensePeriod</span></td>
       <td><span class="ref-link">→ Product.licensePeriod</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Duration of the license period. Mandatory field for digital products</span></td>
-      <td><span class="schema-desc">Verplicht als het een digitaal product is (type != physical).</span></td>
+      <td><span class="schema-desc">Duur van de licentieperiode op het product. Verplicht voor digitale producten.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht als het een digitaal product is (type != physical).</span></td>
     </tr>    <tr>
       <td><span class="field-name">activationPeriod</span></td>
       <td><span class="ref-link">→ Product.activationPeriod</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Prescribes the way the activationUntilDate can be calculated.</span></td>
-      <td><span class="schema-desc">Verplicht als het een digitaal product is (type != physical).</span></td>
+      <td><span class="schema-desc">Beschrijft de wijze waarop de activationUntilDate berekend kan worden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht als het een digitaal product is (type != physical).</span></td>
     </tr>    <tr>
       <td><span class="field-name">deliveryTypes</span></td>
       <td><span class="field-type">array[string]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The delivery variant available for this product.</span><div class="enum-list">enum: <span class="enum-val">school-all</span> <span class="enum-val">school-admin</span> <span class="enum-val">school-studies</span> <span class="enum-val">school-subjects</span> <span class="enum-val">school-groups</span> <span class="enum-val">school-students</span> <span class="enum-val">school-employees</span> <span class="enum-val">school-activationcodes</span> <span class="enum-val">customer-student</span> <span class="enum-val">customer-activationcode</span></div></td>
-      <td><span class="schema-desc">Verplicht als het een digitaal product is. [LET OP: Confluence O/V-kolom toont "O", niet "O*" -- tegenstrijdig met de eigen vullingsregeltekst. Niet als if/then afgedwongen, alleen gedocumenteerd; verifieer met bron.]</span></td>
+      <td><span class="schema-desc">De levervarianten voor dit product.</span><div class="enum-list">enum: <span class="enum-val">school-all</span> <span class="enum-val">school-admin</span> <span class="enum-val">school-studies</span> <span class="enum-val">school-subjects</span> <span class="enum-val">school-groups</span> <span class="enum-val">school-students</span> <span class="enum-val">school-employees</span> <span class="enum-val">school-activationcodes</span> <span class="enum-val">customer-student</span> <span class="enum-val">customer-activationcode</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht als het een digitaal product is. [LET OP: Confluence O/V-kolom toont &quot;O&quot;, niet &quot;O*&quot; -- tegenstrijdig met de eigen vullingsregeltekst. Niet als if/then afgedwongen, alleen gedocumenteerd; verifieer met bron.]</span></td>
     </tr>    <tr>
       <td><span class="field-name">infoLink</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">URL to the information about the product. Contains the same value as <code>infoLink</code> in ProductInfo for the same productId.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">URL naar de informatie over het product. Bevat dezelfde waarde als <code>infoLink</code> in ProductInfo voor hetzelfde productId.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">trialAccessUrl</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Optional trial / preview URL.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Optionele URL naar een demo- of trialomgeving.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">defaultAccessUrl</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The default Access Url used to access the product after selection or purchase. Mandatory field for combi and digital products. For sets of digital products and combi products a single Access URl is listed from which all underlying digital products can be activated.</span></td>
-      <td><span class="schema-desc">Verplicht om in te vullen als het type product digital of combi is. Voor combiproducten en sets van digitale leermiddelen wordt een overkoepelende toegangslink opgenomen van waaruit alle onderliggende digitale leermiddelen in gebruik zijn te nemen.</span></td>
+      <td><span class="schema-desc">De toegangslink naar het leermiddel, waarmee het leermiddel na selectie of aankoop wordt geopend. Verplicht voor combi- en digitale producten. Voor sets van digitale producten en combiproducten wordt één toegangslink opgegeven, van waaruit alle onderliggende digitale producten geactiveerd kunnen worden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht om in te vullen als het type product digital of combi is. Voor combiproducten en sets van digitale leermiddelen wordt een overkoepelende toegangslink opgenomen van waaruit alle onderliggende digitale leermiddelen in gebruik zijn te nemen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">specificAccessUrls</span></td>
       <td><span class="ref-link">→ array[Product.specificAccessUrls]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">list of fields where specific access links can be specified.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Optionele aanvullende toegangslinks voor specifieke toepassingen.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">shortDescription</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Short description for display on search pages or other marketing blocks.</span><div class="enum-list">minLength: <span class="enum-val">1</span></div><div class="enum-list">maxLength: <span class="enum-val">80</span></div></td>
-      <td><span class="schema-desc">Veld is gevuld en heeft tussen de 1 en 80 karakters.</span></td>
+      <td><span class="schema-desc">Korte omschrijving die getoond wordt op zoekpagina&#x27;s of in productbeschrijvingen.</span><div class="enum-list">minLength: <span class="enum-val">1</span></div><div class="enum-list">maxLength: <span class="enum-val">80</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Veld is gevuld en heeft tussen de 1 en 80 karakters.</span></td>
     </tr>    <tr>
       <td><span class="field-name">longDescription</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Long description for display on a product page.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Lange omschrijving die getoond wordt op een productpagina.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">copyrightType</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicator if copyright is applicable to the Product. The Creative Commons licenses are specified according to the <a href="https://purl.edustandaard.nl/copyrightsandotherrestrictions_nllom_20131202" target="_blank">CreativeCommons version 4.0 specification</a>.&#x27; In case, another type of copyright is applicable to the product, the value <code>yes</code> is used. If no copyright is applicable to the product, the value <code>no</code> is used.</span><div class="enum-list">enum: <span class="enum-val">cc-by-40</span> <span class="enum-val">cc-by-sa-40</span> <span class="enum-val">cc-by-nc-40</span> <span class="enum-val">cc-by-nc-sa-40</span> <span class="enum-val">cc-by-nd-40</span> <span class="enum-val">cc-by-nc-nd-40</span> <span class="enum-val">cc-by-30</span> <span class="enum-val">cc-by-sa-30</span> <span class="enum-val">cc-by-nc-30</span> <span class="enum-val">cc-by-nc-sa-30</span> <span class="enum-val">cc-by-nd-30</span> <span class="enum-val">cc-by-nc-nd-30</span> <span class="enum-val">yes</span> <span class="enum-val">no</span></div></td>
-      <td><span class="schema-desc">Vulling volgens CreativeCommons v4.0 NL LOM voorschrift. "yes": er zitten auteursrechten op die niet gelijk zijn aan een Creative Commons licentie. "no": geen auteursrechten van toepassing.</span></td>
+      <td><span class="schema-desc">Een aanduiding welke vorm van copyright van toepassing is op het product. De Creative Commons-licenties worden aangeduid volgens de <a href="https://purl.edustandaard.nl/copyrightsandotherrestrictions_nllom_20131202" target="_blank">CreativeCommons versie 4.0-specificatie</a>. Is een ander type copyright van toepassing op het product, dan wordt de waarde <code>yes</code> gebruikt. Is er geen copyright van toepassing op het product, dan wordt de waarde <code>no</code> gebruikt.</span><div class="enum-list">enum: <span class="enum-val">cc-by-40</span> <span class="enum-val">cc-by-sa-40</span> <span class="enum-val">cc-by-nc-40</span> <span class="enum-val">cc-by-nc-sa-40</span> <span class="enum-val">cc-by-nd-40</span> <span class="enum-val">cc-by-nc-nd-40</span> <span class="enum-val">cc-by-30</span> <span class="enum-val">cc-by-sa-30</span> <span class="enum-val">cc-by-nc-30</span> <span class="enum-val">cc-by-nc-sa-30</span> <span class="enum-val">cc-by-nd-30</span> <span class="enum-val">cc-by-nc-nd-30</span> <span class="enum-val">yes</span> <span class="enum-val">no</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Vulling volgens CreativeCommons v4.0 NL LOM voorschrift. &quot;yes&quot;: er zitten auteursrechten op die niet gelijk zijn aan een Creative Commons licentie. &quot;no&quot;: geen auteursrechten van toepassing.</span></td>
     </tr>    <tr>
       <td><span class="field-name">authors</span></td>
       <td><span class="ref-link">→ Product.authors</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">De personen en organisaties die hebben gewerkt aan de totstandkoming van het product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">media</span></td>
       <td><span class="ref-link">→ Product.media</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A collection of media for use in product pages.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Collectie van mediaobjecten die getoond kunnen worden bij het product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">followUpProduct</span></td>
-      <td><span class="ref-link">→ ProductID</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-ProductID">ProductID</a></span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">productId of the product that succeeds this product.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Verwijzing naar het productId van het product dat dit product opvolgt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">relatedProducts</span></td>
-      <td><span class="field-type">array[ProductID]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-ProductID">ProductID</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">An array of related product IDs (for display alongside the product within a product page).</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Array van productIds van producten die gerelateerd zijn aan dit product en op een productpagina bij dit product getoond kunnen worden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">bundledProducts</span></td>
-      <td><span class="field-type">array[ProductID]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-ProductID">ProductID</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">In case this product is a combi product or set, all underlying products can be included and referred in this attribute. This field is mandatory for sets of digital products. This field is optional (but recommended) for combi products and sets of physical products.</span></td>
-      <td><span class="schema-desc">Verplicht om in te vullen als het product een Setbeschrijving van digitale leermiddelen betreft. Advies is om ook voor combiproduct de bundledProducts te vullen met onderliggende producten. [OPEN PUNT: geen veld in het schema onderscheidt een "Set" van een regulier "combi"-product -- deze regel kan niet als if/then worden afgedwongen zonder een nieuw onderscheidend veld.]</span></td>
+      <td><span class="schema-desc">Bij een combiproduct of set kunnen alle onderliggende producten in dit attribuut worden opgenomen: een array met de productIds van producten die onderdeel zijn van de set of het combiproduct. Dit veld is verplicht voor sets van digitale producten. Dit veld is optioneel (maar aanbevolen) voor combiproducten en sets van fysieke producten.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht om in te vullen als het product een Setbeschrijving van digitale leermiddelen betreft. Advies is om ook voor combiproduct de bundledProducts te vullen met onderliggende producten. [OPEN PUNT: geen veld in het schema onderscheidt een &quot;Set&quot; van een regulier &quot;combi&quot;-product -- deze regel kan niet als if/then worden afgedwongen zonder een nieuw onderscheidend veld.]</span></td>
     </tr>    <tr>
       <td><span class="field-name">physicalInfo</span></td>
       <td><span class="ref-link">→ Product.physicalInfo</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Physical characteristics of the product for fulfillment parties, e.g. to determine the shipping box and for return checks. Mandatory field for products of type <code>physical</code>. Not used for products of type <code>digital</code> and <code>combi</code>; the physical parts of a combi product are available as separate products via <code>bundledProducts</code>.</span></td>
-      <td><span class="schema-desc">Verplicht bij type physical.</span></td>
+      <td><span class="schema-desc">Fysieke kenmerken van het product voor fulfilmentpartijen, bijvoorbeeld om de verzenddoos te bepalen en voor retourcontroles. Verplicht voor producten van type <code>physical</code>. Niet gebruikt voor producten van type <code>digital</code> en <code>combi</code>; de fysieke delen van een combiproduct zijn als afzonderlijke producten beschikbaar via <code>bundledProducts</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht bij type physical.</span></td>
     </tr>    <tr>
       <td><span class="field-name">firstPublishedDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Date the product will be or is published on the market, format: YYYY-MM-DD (according to RFC3339)</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties).</span></td>
+      <td><span class="schema-desc">Datum waarop het product op de markt is verschenen of de verwachte verschijningsdatum. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties).</span></td>
     </tr>    <tr>
       <td><span class="field-name">availableFromDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Expected date from which the product is (again) available for delivery, e.g. after a temporary supply interruption or reprint. For a combi product this is the date from which all parts are available. This date is indicative and not related to a specific order, format: YYYY-MM-DD (according to RFC3339)</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Verwachte datum vanaf wanneer het product (weer) leverbaar is, bijvoorbeeld na een tijdelijke leveringsonderbreking of herdruk. Voor een combiproduct is dit de datum vanaf wanneer alle delen leverbaar zijn. Deze datum is indicatief en niet gekoppeld aan een specifieke bestelling. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">deprecationDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Date when a follow-up product is available on the market, format: YYYY-MM-DD (according to RFC3339)</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: niet als if/then gemodelleerd, afhankelijk van externe levenscyclus-statusmatrix.]</span></td>
+      <td><span class="schema-desc">Vanaf deze datum is er een opvolger beschikbaar; aangeraden wordt die te gebruiken. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: niet als if/then gemodelleerd, afhankelijk van externe levenscyclus-statusmatrix.]</span></td>
     </tr>    <tr>
       <td><span class="field-name">supportedUntilDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Date after which the product can no longer be ordered or sold, format: YYYY-MM-DD (according to RFC3339). Mandatory field for the status: <code>no-longer-available</code> and <code>not-available-or-usable</code>.</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
+      <td><span class="schema-desc">Datum waarna het product niet meer besteld of verkocht kan worden. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>). Verplicht bij de status <code>no-longer-available</code> en <code>not-available-or-usable</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
     </tr>    <tr>
       <td><span class="field-name">endOfLifeDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Date after which the product is no longer available, format: YYYY-MM-DD (according to RFC3339). Mandatory field for the status: <code>no-longer-available</code> and <code>not-available-or-usable</code>.</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
+      <td><span class="schema-desc">Na deze datum is het product niet meer beschikbaar. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>). Verplicht bij de status <code>no-longer-available</code> en <code>not-available-or-usable</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
     </tr>    <tr>
       <td><span class="field-name">isYearBound</span></td>
       <td><span class="field-type">boolean</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">True if the product is intended for a specific school year and is replaced annually (e.g. exam trainers). The applicable school year is derived from the life cycle fields (firstPublishedDate, deprecationDate, supportedUntilDate, endOfLifeDate).</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">True als het product bedoeld is voor een specifiek schooljaar en jaarlijks vervangen wordt (bijvoorbeeld examentrainers). Het schooljaar volgt uit de levenscyclusvelden (firstPublishedDate, deprecationDate, supportedUntilDate, endOfLifeDate).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dateCreated</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: Conform openapi in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dateLastModified</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: Conform openapi in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>Product.price</h3>
+<h3 id="schema-Product.price">Product.price</h3>
 <div class="toelichting">Het betreft de publieke prijsstelling voor het product. Om prijswijzigingen (bijvoorbeeld indexatie) mogelijk te maken kunnen meerdere prijsstellingen gedeeld worden. Werkingsregel is om, indien van toepassing, de vorige prijs (t-1), de actuele prijs (t) en, indien bekend, de toekomstige prijs (t+1) te delen.</div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
@@ -380,55 +387,55 @@
       <td><span class="field-name">priceExcl</span></td>
       <td><span class="field-type">number</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Price excluding VAT and rounded to 2 decimals</span></td>
+      <td><span class="schema-desc">De prijs exclusief btw, afgerond op twee decimalen.</span></td>
       <td><span class="schema-desc">Verplicht veld</span></td>
     </tr>    <tr>
       <td><span class="field-name">priceIncl</span></td>
       <td><span class="field-type">number</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Price including VAT and rounded to 2 decimals</span></td>
+      <td><span class="schema-desc">De prijs inclusief btw, afgerond op twee decimalen.</span></td>
       <td><span class="schema-desc">Verplicht veld</span></td>
     </tr>    <tr>
       <td><span class="field-name">vatRate</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The VAT rate that applies to this price. - high: the high VAT rate applies. - low: the low VAT rate applies. - none: no VAT applies.</span><div class="enum-list">enum: <span class="enum-val">high</span> <span class="enum-val">low</span> <span class="enum-val">none</span></div></td>
+      <td><span class="schema-desc">Het btw-tarief dat op deze prijs van toepassing is. - high: het hoge btw-tarief is van toepassing. - low: het lage btw-tarief is van toepassing. - none: er is geen btw van toepassing.</span><div class="enum-list">enum: <span class="enum-val">high</span> <span class="enum-val">low</span> <span class="enum-val">none</span></div></td>
       <td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">priceCurrency</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The applicable currency according to ISO4217 currency codes, see: https://en.wikipedia.org/wiki/ISO_4217.</span><div class="enum-list">pattern: <span class="enum-val">[A-Z]{3}$</span></div><div class="enum-list">default: <span class="enum-val">EUR</span></div></td>
+      <td><span class="schema-desc">De munteenheid van de genoemde prijs, volgens de ISO 4217-valutacodes, zie <a href="https://www.iso.org/iso-4217-currency-codes.html" target="_blank">ISO 4217</a>.</span><div class="enum-list">pattern: <span class="enum-val">[A-Z]{3}$</span></div><div class="enum-list">default: <span class="enum-val">EUR</span></div></td>
       <td><span class="schema-desc">Conform ISO 4217 currency codes</span></td>
     </tr>    <tr>
       <td><span class="field-name">validFrom</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The date (incl.) from which this price is valid, format: YYYY-MM-DD (according to RFC3339)</span></td>
+      <td><span class="schema-desc">Ingangsdatum (inclusief) van de prijsstelling. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">Verplicht veld</span></td>
     </tr>    <tr>
       <td><span class="field-name">priceType</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The type of pricing for this product.</span><div class="enum-list">enum: <span class="enum-val">standard</span> <span class="enum-val">tier</span> <span class="enum-val">schoolSize</span></div><div class="enum-list">default: <span class="enum-val">standard</span></div></td>
+      <td><span class="schema-desc">Het type prijsstelling voor dit product.</span><div class="enum-list">enum: <span class="enum-val">standard</span> <span class="enum-val">tier</span> <span class="enum-val">schoolSize</span></div><div class="enum-list">default: <span class="enum-val">standard</span></div></td>
       <td><span class="schema-desc">standard is standaard</span></td>
     </tr>    <tr>
       <td><span class="field-name">schoolSizePricing</span></td>
-      <td><span class="field-type">array[SchoolSizePrice]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-SchoolSizePrice">SchoolSizePrice</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Array of schoolSizePrice objects. Only applicable when priceType is <code>schoolSize</code>.</span></td>
+      <td><span class="schema-desc">Array van objecten schoolSizePrice. Alleen van toepassing als priceType <code>schoolSize</code> is.</span></td>
       <td><span class="schema-desc">Zie object SchoolSizePrice</span></td>
     </tr>    <tr>
       <td><span class="field-name">tierPricing</span></td>
-      <td><span class="field-type">array[TierPrice]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-TierPrice">TierPrice</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Array of tierPrice objects. Only applicable when priceType is <code>tier</code>.</span></td>
+      <td><span class="schema-desc">Array van objecten tierPrice. Alleen van toepassing als priceType <code>tier</code> is.</span></td>
       <td><span class="schema-desc">Zie object TierPrice</span></td>
     </tr>
   </tbody>
 </table>
-<h3>Product.licensePeriod</h3>
-<div class="description"><p>Duration of the license period. Mandatory field for digital products</p></div><div class="toelichting">Duur van de licentieperiode op het product. Verplicht veld voor digitale producten.</div>
+<h3 id="schema-Product.licensePeriod">Product.licensePeriod</h3>
+<div class="description"><p>Duur van de licentieperiode op het product. Verplicht voor digitale producten.</p></div><div class="toelichting">Duur van de licentieperiode op het product. Verplicht veld voor digitale producten.</div>
 <div class="toelichting">Indien licenseVariant = days: verplicht: licenseDays</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
   <tbody>
@@ -436,19 +443,19 @@
       <td><span class="field-name">licenseVariant</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The variant of the the license period.  - days: the expirationDate is set a specified number of days after the firstUsed (initial activation) date. - month: the expirationDate is set a month after the firstUsed (initial activation) date. - year: the expirationDate is set a year after the firstUsed (initial activation) date. - schoolyear: the expirationDate is set at 31st of July after the firstUsed (initial activation) date.</span><div class="enum-list">enum: <span class="enum-val">days</span> <span class="enum-val">month</span> <span class="enum-val">year</span> <span class="enum-val">schoolyear</span></div></td>
+      <td><span class="schema-desc">De variant die van toepassing is op de duur van de licentie.  - days: de expirationDate ligt een opgegeven aantal dagen na de datum firstUsed (ingebruikname). - month: de expirationDate ligt een maand na de datum firstUsed (ingebruikname). - year: de expirationDate ligt een jaar na de datum firstUsed (ingebruikname). - schoolyear: de expirationDate ligt op 31 juli na de datum firstUsed (ingebruikname).</span><div class="enum-list">enum: <span class="enum-val">days</span> <span class="enum-val">month</span> <span class="enum-val">year</span> <span class="enum-val">schoolyear</span></div></td>
       <td><span class="schema-desc">Verplicht veld. Indien month: expirationDate 1 maand na firstUsed-datum. Indien year: expirationDate 1 jaar na firstUsed-datum. Indien schoolyear: expirationDate op de eerstvolgende 31 juli na firstUsed-datum.</span></td>
     </tr>    <tr>
       <td><span class="field-name">licenseDays</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Number of days. Mandatory field for licenseVariant <code>days</code>.</span></td>
+      <td><span class="schema-desc">De licentieduur in dagen. Verplicht bij licenseVariant <code>days</code>.</span></td>
       <td><span class="schema-desc">Verplicht als licenseVariant `days` is gekozen.</span></td>
     </tr>
   </tbody>
 </table>
-<h3>Product.activationPeriod</h3>
-<div class="description"><p>Prescribes the way the activationUntilDate can be calculated.</p></div><div class="toelichting">Beschrijft de wijze waarop de Leermiddelenshop de activationUntilDate kan berekenen. Verplicht veld voor digitale producten.</div>
+<h3 id="schema-Product.activationPeriod">Product.activationPeriod</h3>
+<div class="description"><p>Beschrijft de wijze waarop de activationUntilDate berekend kan worden.</p></div><div class="toelichting">Beschrijft de wijze waarop de Leermiddelenshop de activationUntilDate kan berekenen. Verplicht veld voor digitale producten.</div>
 <div class="toelichting">Indien activationVariant = days: verplicht: activationDays</div><div class="toelichting">Indien activationVariant = date: verplicht: activationUntilDate</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
   <tbody>
@@ -456,24 +463,24 @@
       <td><span class="field-name">activationVariant</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The variant that should be applied to calculate the ActivationUntilDate.  - days: number of days after the startDate of the activation period. Value activationDays is a mandatory field. - date: fixed activationDate for every entitlement. Value activationUntilDate is a mandatory field. - schoolyear: the activationUntilDate is set at 31st of July after the startDate.</span><div class="enum-list">enum: <span class="enum-val">days</span> <span class="enum-val">date</span> <span class="enum-val">schoolyear</span></div></td>
+      <td><span class="schema-desc">De variant die behoort te worden gehanteerd om de activationUntilDate te berekenen.  - days: aantal dagen na de startDate van de activatieperiode. Het veld activationDays is verplicht. - date: vaste activationUntilDate voor elk entitlement. Het veld activationUntilDate is verplicht. - schoolyear: de activationUntilDate ligt op 31 juli na de startDate.</span><div class="enum-list">enum: <span class="enum-val">days</span> <span class="enum-val">date</span> <span class="enum-val">schoolyear</span></div></td>
       <td><span class="schema-desc">Verplicht veld. Indien schoolyear: activationUntilDate op de eerstvolgende 31 juli na de startDate.</span></td>
     </tr>    <tr>
       <td><span class="field-name">activationDays</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Number of days. Mandatory field for activationDays <code>days</code>.</span></td>
+      <td><span class="schema-desc">Aantal dagen na de startDate van de activatieperiode. Verplicht bij activationVariant <code>days</code>.</span></td>
       <td><span class="schema-desc">Verplicht als activationVariant `days` is gekozen.</span></td>
     </tr>    <tr>
       <td><span class="field-name">activationUntilDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A fixed activationUntilDate for all entitlements, format: YYYY-MM-DD (according to RFC3339)</span></td>
+      <td><span class="schema-desc">Vaste activationUntilDate voor alle entitlements op dit product. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">Verplicht als activationVariant `date` is gekozen.</span></td>
     </tr>
   </tbody>
 </table>
-<h3>Product.specificAccessUrls</h3>
+<h3 id="schema-Product.specificAccessUrls">Product.specificAccessUrls</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
@@ -482,19 +489,19 @@
       <td><span class="field-name">accessUrl</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The URL of the access link.</span></td>
+      <td><span class="schema-desc">De toegangslink naar het leermiddel.</span></td>
       <td><span class="schema-desc">Verplicht veld.</span></td>
     </tr>    <tr>
       <td><span class="field-name">accessUrlType</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The type URL of the access link in accessUrl.</span><div class="enum-list">enum: <span class="enum-val">OIDC</span> <span class="enum-val">BP</span> <span class="enum-val">ENTREE</span></div></td>
+      <td><span class="schema-desc">Typeaanduiding behorende bij de toegangslink in accessUrl.</span><div class="enum-list">enum: <span class="enum-val">OIDC</span> <span class="enum-val">BP</span> <span class="enum-val">ENTREE</span></div></td>
       <td><span class="schema-desc">Verplicht veld.</span></td>
     </tr>
   </tbody>
 </table>
-<h3>Product.authors</h3>
-
+<h3 id="schema-Product.authors">Product.authors</h3>
+<div class="description"><p>De personen en organisaties die hebben gewerkt aan de totstandkoming van het product.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -502,18 +509,18 @@
       <td><span class="field-name">individuals</span></td>
       <td><span class="ref-link">→ array[Product.authors.individuals]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">De individuen die bijgedragen hebben aan de ontwikkeling van het product.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">organisations</span></td>
       <td><span class="field-type">array[string]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">De namen van de organisaties die bijgedragen hebben aan de ontwikkeling van het product.</span></td>
       
     </tr>
   </tbody>
 </table>
-<h3>Product.authors.individuals</h3>
+<h3 id="schema-Product.authors.individuals">Product.authors.individuals</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -522,107 +529,107 @@
       <td><span class="field-name">givenName</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">De voornamen van de auteur.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">familyName</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">De achternaam van de auteur.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">familyNamePrefix</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Het tussenvoegsel, indien van toepassing.</span></td>
       
     </tr>
   </tbody>
 </table>
-<h3>Product.media</h3>
-<div class="description"><p>A collection of media for use in product pages.</p></div>
+<h3 id="schema-Product.media">Product.media</h3>
+<div class="description"><p>Collectie van mediaobjecten die getoond kunnen worden bij het product.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">publisherThumbnailUrl</span></td>
-      <td><span class="ref-link">→ Media</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-Media">Media</a></span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The logo of the publisher to show in a thumbnail.</span></td>
+      <td><span class="schema-desc">Referentie naar een logo van de leermiddelenaanbieder, om als thumbnail te tonen.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">mainThumbnailUrl</span></td>
-      <td><span class="ref-link">→ Media</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-Media">Media</a></span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The main media item to show in a thumbnail.</span></td>
+      <td><span class="schema-desc">Referentie naar een foto, video of document die als thumbnail getoond kan worden bij het product.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">resellerThumbnailUrl</span></td>
-      <td><span class="ref-link">→ Media</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-Media">Media</a></span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The logo of the reseller to show in a thumbnail. This field is only mandatory when this Catalogue API is provided by the reseller.</span></td>
+      <td><span class="schema-desc">Referentie naar een logo van de leermiddelenverkoper, om als thumbnail te tonen. Dit veld is alleen verplicht als deze Catalogue API door de verkoper wordt aangeboden.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">productImageUrls</span></td>
-      <td><span class="field-type">array[Media]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Media">Media</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A collection of image urls for a product.</span></td>
+      <td><span class="schema-desc">Een collectie van productfoto&#x27;s.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">productVideoUrls</span></td>
-      <td><span class="field-type">array[Media]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Media">Media</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A collection of video urls for a product.</span></td>
+      <td><span class="schema-desc">Een collectie van productvideo&#x27;s.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">productDocUrls</span></td>
-      <td><span class="field-type">array[Media]</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Media">Media</a>]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A collection of document urls for a product.</span></td>
+      <td><span class="schema-desc">Een collectie van productdocumenten.</span></td>
       
     </tr>
   </tbody>
 </table>
-<h3>Product.physicalInfo</h3>
-<div class="description"><p>Physical characteristics of the product for fulfillment parties, e.g. to determine the shipping box and for return checks. Mandatory field for products of type <code>physical</code>. Not used for products of type <code>digital</code> and <code>combi</code>; the physical parts of a combi product are available as separate products via <code>bundledProducts</code>.</p></div>
+<h3 id="schema-Product.physicalInfo">Product.physicalInfo</h3>
+<div class="description"><p>Fysieke kenmerken van het product voor fulfilmentpartijen, bijvoorbeeld om de verzenddoos te bepalen en voor retourcontroles. Verplicht voor producten van type <code>physical</code>. Niet gebruikt voor producten van type <code>digital</code> en <code>combi</code>; de fysieke delen van een combiproduct zijn als afzonderlijke producten beschikbaar via <code>bundledProducts</code>.</p></div>
 <table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">numberOfPages</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Exact number of pages.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
-      
+      <td><span class="schema-desc">Exact aantal pagina&#x27;s.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
+      <td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dimensions</span></td>
       <td><span class="ref-link">→ Product.physicalInfo.dimensions</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Dimensions of the product in millimetres, aligned with ONIX Measure (codelist 48), see: https://ns.editeur.org/onix/en/48.</span></td>
-      
+      <td><span class="schema-desc">Afmetingen van het product in millimeters, in lijn met ONIX Measure (codelijst 48), zie: https://ns.editeur.org/onix/en/48.</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">weight</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Weight in grams.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
-      
+      <td><span class="schema-desc">Gewicht in grammen.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
+      <td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">productForm</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Product form (including binding) of the product. Values according to ONIX codelist 150 Product form, e.g. BB (hardback), BC (paperback / softback), BE (spiral bound), see: https://ns.editeur.org/onix/en/150.</span><div class="enum-list">pattern: <span class="enum-val">^[A-Z0-9]{2}$</span></div></td>
-      
+      <td><span class="schema-desc">Verschijningsvorm (inclusief bindwijze) van het product. Waarden volgens ONIX-codelijst 150 Product form, bijvoorbeeld BB (gebonden), BC (paperback / softback), BE (spiraalgebonden), zie: https://ns.editeur.org/onix/en/150.</span><div class="enum-list">pattern: <span class="enum-val">^[A-Z0-9]{2}$</span></div></td>
+      <td><span class="schema-desc">BC</span></td>
     </tr>    <tr>
       <td><span class="field-name">productFormDetail</span></td>
       <td><span class="field-type">array[string]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Additional detail on the product form, e.g. the binding. Values according to ONIX codelist 175 Product form detail, e.g. B304 (sewn), B305 (adhesive bound), B310 (saddle-sewn), see: https://ns.editeur.org/onix/en/175.</span></td>
-      
+      <td><span class="schema-desc">Aanvullend detail bij de verschijningsvorm, bijvoorbeeld de bindwijze. Waarden volgens ONIX-codelijst 175 Product form detail, bijvoorbeeld B304 (genaaid), B305 (gelijmd), B310 (geniet), zie: https://ns.editeur.org/onix/en/175.</span></td>
+      <td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>Product.physicalInfo.dimensions</h3>
-<div class="description"><p>Dimensions of the product in millimetres, aligned with ONIX Measure (codelist 48), see: https://ns.editeur.org/onix/en/48.</p></div>
+<h3 id="schema-Product.physicalInfo.dimensions">Product.physicalInfo.dimensions</h3>
+<div class="description"><p>Afmetingen van het product in millimeters, in lijn met ONIX Measure (codelijst 48), zie: https://ns.editeur.org/onix/en/48.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -630,401 +637,26 @@
       <td><span class="field-name">height</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Height in mm.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
+      <td><span class="schema-desc">Hoogte in mm.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
       
     </tr>    <tr>
       <td><span class="field-name">width</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Width in mm.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
+      <td><span class="schema-desc">Breedte in mm.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
       
     </tr>    <tr>
       <td><span class="field-name">thickness</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Thickness in mm.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
+      <td><span class="schema-desc">Dikte in mm.</span><div class="enum-list">minimum: <span class="enum-val">1</span></div></td>
       
     </tr>
   </tbody>
 </table>
 
-<h3>ProductInfo</h3>
-<div class="description"><p>Product info for the <code>Leermiddelenportaal</code> and <code>Onderwijsleeromgeving</code>. This entity includes name, product lifecycle status and dates, media information, studies and subject metadata and the AccessUrl.</p></div><div class="toelichting">Product info for the <code>Leermiddelenportaal</code> and <code>Onderwijsleeromgeving</code>. This entity includes name, product lifecycle status and dates, media information, studies and subject metadata and the AccessUrl.</div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">productId</span></td>
-      <td><span class="ref-link">→ ProductID</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The unique identifier for this product. For all products that are forSale an EAN or ISBN number is provided. For all other Products a uuid is generated by the provider of the product.</span></td>
-      <td><span class="schema-desc">Voor verkoopbare producten: ISBN of EAN. Voor overige producten: uuid. Waarde mag niet wijzigen.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">publisher</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Name of the organisation supplying and providing the product: the <code>Leermiddelenaanbieder</code>.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">type</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Type of product. In case the product consists of both physical and digital products, the value combi is chosen. Products of type physical are not included in ProductInfo.</span><div class="enum-list">enum: <span class="enum-val">digital</span> <span class="enum-val">combi</span></div></td>
-      <td><span class="schema-desc">Waarde combi bij combi-product (fysiek + digitaal). Waarde digital bij enkel digitaal. Fysieke producten vallen buiten ProductInfo. Waarde mag niet wijzigen.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Lifecycle status of the product.</span><div class="enum-list">enum: <span class="enum-val">not-yet-available</span> <span class="enum-val">limited-available</span> <span class="enum-val">available</span> <span class="enum-val">temporary-not-available</span> <span class="enum-val">no-longer-available</span> <span class="enum-val">will-never-be-available</span> <span class="enum-val">not-available-or-usable</span></div></td>
-      <td><span class="schema-desc">Conform levenscyclus van Leermiddel, zie pagina Producten, Aanspraken en Licenties.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">name</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Name of the Product</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">productFamilyName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Name of the Product Family this Product belongs to. Required if the product is part of a method family.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">courseReferences</span></td>
-      <td><span class="field-type">array[CourseReference]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Reference to this products course detailed description</span></td>
-      <td><span class="schema-desc">Blijft leeg voor een set van digitale leermiddelen. Verwijzingen mogen niet wijzigen (foutcorrecties uitgezonderd).</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studies</span></td>
-      <td><span class="field-type">array[Study]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The studies and study years that this product is targeted at.</span></td>
-      <td><span class="schema-desc">Vullen conform de waardelijst afspraken voor opleidingen, opleidingsjaren en niveaus.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">subjects</span></td>
-      <td><span class="field-type">array[Subject]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The subjects that this product is targeted at.</span></td>
-      <td><span class="schema-desc">Vullen conform de waardelijst afspraken voor vakken.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">infoLink</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">URL to the information about the product. Contains the same value as <code>infoLink</code> in Product for the same productId.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">trialAccessUrl</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Optional trial / preview URL.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">defaultAccessUrl</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The default Access Url used to access the product after selection or purchase. Mandatory field for combi and digital products. For sets of digital products and combi products a single Access URl is listed from which all underlying digital products can be activated.</span></td>
-      <td><span class="schema-desc">In dit object onvoorwaardelijk verplicht (in tegenstelling tot Product.defaultAccessUrl, dat alleen verplicht is voor digital/combi) -- stelt het Leermiddelenportaal in staat een toegangslink te tonen aan de eindgebruiker.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">specificAccessUrls</span></td>
-      <td><span class="ref-link">→ array[ProductInfo.specificAccessUrls]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">list of fields where specific access links can be specified.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">shortDescription</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Short description for display on search pages or other marketing blocks.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">longDescription</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Long description for display on a product page.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">media</span></td>
-      <td><span class="ref-link">→ ProductInfo.media</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A collection of media for use in product pages.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">bundledProducts</span></td>
-      <td><span class="field-type">array[ProductID]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">In case this product is a combi product or set, all underlying products can be included and referred in this attribute.   This field is mandatory for sets of digital products.   This field is optional (but recommended) for combi products and sets of physical products.</span></td>
-      <td><span class="schema-desc">Verplicht om in te vullen als het product een Setbeschrijving van digitale leermiddelen betreft. Advies is om ook voor combiproduct de bundledProducts te vullen met onderliggende producten. [OPEN PUNT: geen veld in het schema onderscheidt een "Set" van een regulier "combi"-product -- deze regel kan niet als if/then worden afgedwongen zonder een nieuw onderscheidend veld.]</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">firstPublishedDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Date the product will be or is published on the market, format: YYYY-MM-DD (according to RFC3339)</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties).</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">deprecationDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Date when a follow-up product is available on the market, format: YYYY-MM-DD (according to RFC3339)</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: niet als if/then gemodelleerd, afhankelijk van externe levenscyclus-statusmatrix.]</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">supportedUntilDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Date after which the product can no longer be ordered or sold, format: YYYY-MM-DD (according to RFC3339). Mandatory field for the status: <code>no-longer-available</code> and <code>not-available-or-usable</code>.</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">endOfLifeDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Date after which the product is no longer available, format: YYYY-MM-DD (according to RFC3339). Mandatory field for the status: <code>no-longer-available</code> and <code>not-available-or-usable</code>.</span></td>
-      <td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: Conform openapi in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: Conform openapi in ZULU time zoals gespecificeerd in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-<h3>ProductInfo.specificAccessUrls</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">accessUrl</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The URL of the access link.</span></td>
-      <td><span class="schema-desc">Verplicht veld.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">accessUrlType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The type URL of the access link in accessUrl.</span><div class="enum-list">enum: <span class="enum-val">OIDC</span> <span class="enum-val">BP</span> <span class="enum-val">ENTREE</span></div></td>
-      <td><span class="schema-desc">Verplicht veld.</span></td>
-    </tr>
-  </tbody>
-</table>
-<h3>ProductInfo.media</h3>
-<div class="description"><p>A collection of media for use in product pages.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">publisherThumbnailUrl</span></td>
-      <td><span class="ref-link">→ Media</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The logo of the publisher to show in a thumbnail.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">mainThumbnailUrl</span></td>
-      <td><span class="ref-link">→ Media</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The main media item to show in a thumbnail.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>CourseReference</h3>
-<div class="description"><p>A reference to the content of the products.<br>The details of the content can be retrieved via the Course API.<br>A product gives access to one or more courses. A course can be referenced by one or more Products.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">courseId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc">Waarde mag niet gewijzigd worden.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">title</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">description</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc"></span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>Study</h3>
-<div class="description"><p>A study where this product is targeted at.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">studyName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Official name of the study. - primary education: the <code>po-opleidingseenheden in RIO korte naam</code> name as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a> is used. - secondary education: the <code>korte naam</code> as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tab <code>Opleidingseenheden (volledig)</code>, is used. - vocational education: the <code>kwalificatienaam</code> as specified in <a href="https://kwalificatie-mijn.s-bb.nl" target="_blank">Register kwalificatiestructuur SBB</a> is used.</span></td>
-      <td><span class="schema-desc">PO: erkende opleiding conform Waardenlijsten RIO-po 2026-2027. VO: korte naam conform Waardenlijst Opleidingen en opleidingsgroepen vo 2026-2027 v1.01, tabblad Opleidingseenheden (volledig). MBO: kwalificatienaam conform Register kwalificatiestructuur SBB.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyCode</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Official code of the study. - primary education: the <code>opleidingseenheidcode</code> as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a> is used. - secondary education: the <code>opleidingseenheidcode</code> (O-code, format 9999O9999, e.g. 1002O2254) as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tab <code>Opleidingseenheden (volledig)</code>, column A, is used. - vocational education: the <code>crebocode</code> as specified in <a href="https://kwalificatie-mijn.s-bb.nl" target="_blank">Register kwalificatiestructuur SBB</a> is used.</span></td>
-      <td><span class="schema-desc">PO: opleidingseenheidcode conform Waardenlijsten RIO-po 2026-2027. VO: opleidingseenheidcode (O-code) conform Waardenlijst Opleidingen en opleidingsgroepen vo 2026-2027 v1.01, tabblad Opleidingseenheden (volledig), kolom A. MBO: crebocode conform Register kwalificatiestructuur SBB.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">studyLevels</span></td>
-      <td><span class="ref-link">→ array[Study.studyLevels]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Official levels of the study. Primary and secondary education studyLevels are based on the <code>Niveau</code> as specified in <a href="https://opendata.slo.nl/curriculum/2026/api/v1/niveau/" target="_blank">SLO curriculum 2026</a> For Vocational Education Edu-V extended this list as documented on <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/179470347/Waardelijst+onderwijsniveaus+en+leerjaren" target="_blank">Waardelijst onderwijsniveaus en leerjaren</a>.</span></td>
-      <td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-<h3>Study.studyLevels</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">studyLevelId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The uuid of the level.</span><div class="enum-list">pattern: <span class="enum-val">^[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}$</span></div></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">studyLevelPrefix</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The prefix of the level</span><div class="enum-list">pattern: <span class="enum-val">^[0-9]*$</span></div><div class="enum-list">minLength: <span class="enum-val">4</span></div><div class="enum-list">maxLength: <span class="enum-val">4</span></div></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">studyLevelName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of the level.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>Subject</h3>
-<div class="description"><p>A subject where this product is targeted at.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">subjectPrefix</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Prefix of the subject, for primary and secondary education: the <code>Prefix</code> as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01</a>, tab <code>Leermiddelenketen</code>, column C. Some prefixes are used for more than one subject; a subject is always identified by subjectPrefix and subjectName.</span></td>
-      <td><span class="schema-desc">Prefix (kolom C) conform Waardenlijst Vakken en leergebieden po en vo 2026-2027 v1.01, tabblad Leermiddelenketen (PO/VO). Een vak altijd identificeren met prefix en naam.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">subjectName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Name of the subject, for primary and secondary education: the <code>Vaknaam</code> as specified in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01</a>, tab <code>Leermiddelenketen</code>, column B.</span></td>
-      <td><span class="schema-desc">Vaknaam (kolom B) conform Waardenlijst Vakken en leergebieden po en vo 2026-2027 v1.01, tabblad Leermiddelenketen (PO/VO).</span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>SchoolSizePrice</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">qty</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Minimum number of students from which this price applies.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">priceExcl</span></td>
-      <td><span class="field-type">number (float)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Price excluding VAT.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">priceIncl</span></td>
-      <td><span class="field-type">number (float)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Price including VAT.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>TierPrice</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">qty</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Minimum number of copies from which this price applies.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">priceExcl</span></td>
-      <td><span class="field-type">number (float)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Price excluding VAT.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">priceIncl</span></td>
-      <td><span class="field-type">number (float)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">Price including VAT.</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>Media</h3>
-<div class="description"><p>A reference to a media object.</p></div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">url</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">url to the media object.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">description</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">short description of the media object, which can be displayed as hover info.</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">width</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">width in pixels</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">height</span></td>
-      <td><span class="field-type">integer</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">height in pixels</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>ProductID</h3>
-<p class="description">Een van (anyOf):</p>
+<h3 id="schema-ProductID">ProductID</h3>
+<p class="description">Minstens een van (anyOf):</p>
 <table class="schema-table">
   <thead><tr><th>Variant</th><th>Pattern</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -1034,8 +666,196 @@
   </tbody>
 </table>
 
-<h3>StatusResponse</h3>
-<div class="description"><p>Functional status code and status message.</p></div>
+<h3 id="schema-CourseReference">CourseReference</h3>
+<div class="description"><p>Een referentie naar de inhoud van de producten.<br>De details van de inhoud zijn op te halen via de Course API.<br>Een product geeft toegang tot een of meer courses. Naar een course kan door een of meer producten verwezen worden.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">courseId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Referentie naar courseId uit de Course API.</span></td>
+      <td><span class="schema-desc">Waarde mag niet gewijzigd worden.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">title</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Naam van de LeermiddelStructuurBeschrijving.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">description</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Korte omschrijving van de LeermiddelStructuurBeschrijving.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Study">Study</h3>
+<div class="description"><p>Een opleiding waarop dit product gericht is.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">studyName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Officiële naam van de opleiding. - primair onderwijs: de <code>po-opleidingseenheden in RIO korte naam</code> zoals vastgelegd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a>. - voortgezet onderwijs: de <code>korte naam</code> zoals vastgelegd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Opleidingseenheden (volledig)</code>. - middelbaar beroepsonderwijs: de <code>kwalificatienaam</code> zoals vastgelegd in het <a href="https://kwalificatie-mijn.s-bb.nl" target="_blank">Register kwalificatiestructuur SBB</a>.</span></td>
+      <td><span class="schema-desc">PO: erkende opleiding conform Waardenlijsten RIO-po 2026-2027. VO: korte naam conform Waardenlijst Opleidingen en opleidingsgroepen vo 2026-2027 v1.01, tabblad Opleidingseenheden (volledig). MBO: kwalificatienaam conform Register kwalificatiestructuur SBB.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyCode</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Officiële code van de opleiding. - primair onderwijs: de <code>opleidingseenheidcode</code> zoals vastgelegd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijsten RIO-po, schooljaar 2026-2027</a>. - voortgezet onderwijs: de <code>opleidingseenheidcode</code> (O-code, formaat 9999O9999, bijvoorbeeld 1002O2254) zoals vastgelegd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Opleidingen en opleidingsgroepen vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Opleidingseenheden (volledig)</code>, kolom A. - middelbaar beroepsonderwijs: de <code>crebocode</code> zoals vastgelegd in het <a href="https://kwalificatie-mijn.s-bb.nl" target="_blank">Register kwalificatiestructuur SBB</a>.</span></td>
+      <td><span class="schema-desc">PO: opleidingseenheidcode conform Waardenlijsten RIO-po 2026-2027. VO: opleidingseenheidcode (O-code) conform Waardenlijst Opleidingen en opleidingsgroepen vo 2026-2027 v1.01, tabblad Opleidingseenheden (volledig), kolom A. MBO: crebocode conform Register kwalificatiestructuur SBB.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyLevels</span></td>
+      <td><span class="ref-link">→ array[Study.studyLevels]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Het onderwijsniveau waarop dit product is gericht. Voor primair en voortgezet onderwijs zijn de studyLevels gebaseerd op het <code>Niveau</code> zoals vastgelegd in <a href="https://opendata.slo.nl/curriculum/2026/api/v1/niveau/" target="_blank">SLO curriculum 2026</a>. Voor het middelbaar beroepsonderwijs heeft Edu-V deze lijst uitgebreid, zoals beschreven in <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/179470347/Waardelijst+onderwijsniveaus+en+leerjaren" target="_blank">Waardelijst onderwijsniveaus en leerjaren</a>.</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-Study.studyLevels">Study.studyLevels</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">studyLevelId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De uuid van het niveau.</span><div class="enum-list">pattern: <span class="enum-val">^[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}$</span></div></td>
+      <td><span class="schema-desc">cb61531d-61eb-4412-a52f-ca065ca37e39</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyLevelPrefix</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het prefix van het niveau.</span><div class="enum-list">pattern: <span class="enum-val">^[0-9]*$</span></div><div class="enum-list">minLength: <span class="enum-val">4</span></div><div class="enum-list">maxLength: <span class="enum-val">4</span></div></td>
+      <td><span class="schema-desc">4205</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studyLevelName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De naam van het niveau.</span></td>
+      <td><span class="schema-desc">havo 5</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Subject">Subject</h3>
+<div class="description"><p>Een vak waarop dit product gericht is.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">subjectPrefix</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De officiële afkorting van het vak of leergebied. Voor primair en voortgezet onderwijs: de <code>Prefix</code> zoals vastgelegd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Leermiddelenketen</code>, kolom C. Sommige prefixen worden voor meer dan één vak gebruikt; een vak wordt altijd geïdentificeerd door subjectPrefix en subjectName samen.</span></td>
+      <td><span class="schema-desc">Prefix (kolom C) conform Waardenlijst Vakken en leergebieden po en vo 2026-2027 v1.01, tabblad Leermiddelenketen (PO/VO). Een vak altijd identificeren met prefix en naam.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">subjectName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De naam van het vak of leergebied. Voor primair en voortgezet onderwijs: de <code>Vaknaam</code> zoals vastgelegd in <a href="https://www.edustandaard.nl/standaard_werkgroepen/beheergroep-waardenlijsten-rio/" target="_blank">Waardenlijst Vakken en leergebieden po en vo, schooljaar 2026-2027, v1.01</a>, tabblad <code>Leermiddelenketen</code>, kolom B.</span></td>
+      <td><span class="schema-desc">Vaknaam (kolom B) conform Waardenlijst Vakken en leergebieden po en vo 2026-2027 v1.01, tabblad Leermiddelenketen (PO/VO).</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-SchoolSizePrice">SchoolSizePrice</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">qty</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Minimaal aantal onderwijsdeelnemers per school vanaf waar deze prijs geldt.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">priceExcl</span></td>
+      <td><span class="field-type">number (float)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De prijs exclusief btw, afgerond op twee decimalen.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">priceIncl</span></td>
+      <td><span class="field-type">number (float)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De prijs inclusief btw, afgerond op twee decimalen.</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-TierPrice">TierPrice</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">qty</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Minimaal aantal exemplaren vanaf waar deze prijs geldt.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">priceExcl</span></td>
+      <td><span class="field-type">number (float)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De prijs exclusief btw, afgerond op twee decimalen.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">priceIncl</span></td>
+      <td><span class="field-type">number (float)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De prijs inclusief btw, afgerond op twee decimalen.</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Media">Media</h3>
+<div class="description"><p>Een referentie naar een mediaobject.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">url</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De URL waar het mediaobject is opgeslagen.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">description</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een korte omschrijving van het mediaobject, te gebruiken als hover-informatie.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">width</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De breedte van het mediaobject in pixels.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">height</span></td>
+      <td><span class="field-type">integer</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De hoogte van het mediaobject in pixels.</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-StatusResponse">StatusResponse</h3>
+<div class="description"><p>Functionele statuscode en statusmelding.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -1043,13 +863,200 @@
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functional status code, as defined in &quot;Status- en foutcodes 1.0.0&quot;. Codes are sent as integers without leading zeros (0011 = 11).  Algemeen (00xx) - applies to every API:   * <code>0000</code> - OK: Bevraging succesvol (HTTP 200).   * <code>0001</code> - Created: Bericht heeft geleid tot registratie van een nieuwe entiteit (HTTP 201).   * <code>0002</code> - Accepted: Bericht geaccepteerd (HTTP 202).   * <code>0011</code> - Schema incorrect: Schemavalidatie niet succesvol (HTTP 400).   * <code>0012</code> - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion niet verwerken (HTTP 400).   * <code>0021</code> - scope required: Leverancier is niet geautoriseerd voor scope (HTTP 401).   * <code>0022</code> - consent required: Informatieobject van classificatie IV zonder geactiveerde gegevensdienst (HTTP 403).   * <code>0023</code> - school unknown: De client communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server (HTTP 400).   * <code>0099</code> - Overige reden: Vullingsregel: neem in statusMessage een beschrijving van de reden op.  Catalogue API (30xx):   * <code>3001</code> - Product unknown: De identifier van het Product is onbekend.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">See functional status messages within the Documentation.</span></td>
+      <td><span class="schema-desc">Zie de functionele statusmeldingen in de documentatie.</span></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-ProductInfo">ProductInfo</h3>
+<div class="description"><p>Productinformatie voor het <code>Leermiddelenportaal</code> en de <code>Onderwijsleeromgeving</code>. Deze entiteit bevat de naam, de levenscyclusstatus en -datums van het product, media-informatie, metadata over opleidingen en vakken, en de toegangslink.</p></div><div class="toelichting">Productinformatie voor het <code>Leermiddelenportaal</code> en de <code>Onderwijsleeromgeving</code>. Deze entiteit bevat de naam, de levenscyclusstatus en -datums van het product, media-informatie, metadata over opleidingen en vakken, en de AccessUrl.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">productId</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-ProductID">ProductID</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De unieke identifier voor het product. Voor alle producten die verkoopbaar zijn (forSale) is dit een EAN- of ISBN-nummer. Voor alle andere producten genereert de aanbieder van het product een uuid.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Voor verkoopbare producten: ISBN of EAN. Voor overige producten: uuid. Waarde mag niet wijzigen.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">publisher</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Naam van de organisatie die het leermiddel aanbiedt en exploiteert: de <code>Leermiddelenaanbieder</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">type</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Typeaanduiding voor het product. Bestaat het product uit zowel fysieke als digitale producten, dan wordt de waarde combi gekozen. Producten van type physical zijn niet opgenomen in ProductInfo.</span><div class="enum-list">enum: <span class="enum-val">digital</span> <span class="enum-val">combi</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde combi bij combi-product (fysiek + digitaal). Waarde digital bij enkel digitaal. Fysieke producten vallen buiten ProductInfo. Waarde mag niet wijzigen.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Status uit de levenscyclus van een leermiddel waarin dit product zich bevindt.</span><div class="enum-list">enum: <span class="enum-val">not-yet-available</span> <span class="enum-val">limited-available</span> <span class="enum-val">available</span> <span class="enum-val">temporary-not-available</span> <span class="enum-val">no-longer-available</span> <span class="enum-val">will-never-be-available</span> <span class="enum-val">not-available-or-usable</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform levenscyclus van Leermiddel, zie pagina Producten, Aanspraken en Licenties.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">name</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Benaming voor het product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">productFamilyName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De naam van de productfamilie waar dit product onderdeel van is. Verplicht als het product onderdeel is van een methodefamilie.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">courseReferences</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-CourseReference">CourseReference</a>]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Referentie naar de LeermiddelStructuurBeschrijvingen die onderdeel zijn van dit product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Blijft leeg voor een set van digitale leermiddelen. Verwijzingen mogen niet wijzigen (foutcorrecties uitgezonderd).</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">studies</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Study">Study</a>]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De opleidingen waarop dit product gericht is. Het leerjaar is onderdeel van het onderwijsniveau (zie <code>studyLevels</code>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Vullen conform de waardelijst afspraken voor opleidingen, opleidingsjaren en niveaus.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">subjects</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-Subject">Subject</a>]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De vakken waarop dit product gericht is.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Vullen conform de waardelijst afspraken voor vakken.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">infoLink</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">URL naar de informatie over het product. Bevat dezelfde waarde als <code>infoLink</code> in Product voor hetzelfde productId.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">trialAccessUrl</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Optionele URL naar een demo- of trialomgeving.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">defaultAccessUrl</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De toegangslink naar het leermiddel, waarmee het leermiddel na selectie of aankoop wordt geopend. Verplicht voor combi- en digitale producten. Voor sets van digitale producten en combiproducten wordt één toegangslink opgegeven, van waaruit alle onderliggende digitale producten geactiveerd kunnen worden.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">In dit object onvoorwaardelijk verplicht (in tegenstelling tot Product.defaultAccessUrl, dat alleen verplicht is voor digital/combi) -- stelt het Leermiddelenportaal in staat een toegangslink te tonen aan de eindgebruiker.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">specificAccessUrls</span></td>
+      <td><span class="ref-link">→ array[ProductInfo.specificAccessUrls]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Optionele aanvullende toegangslinks voor specifieke toepassingen.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">shortDescription</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Korte omschrijving die getoond wordt op zoekpagina&#x27;s of in productbeschrijvingen.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">longDescription</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Lange omschrijving die getoond wordt op een productpagina.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">media</span></td>
+      <td><span class="ref-link">→ ProductInfo.media</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Collectie van mediaobjecten die getoond kunnen worden bij het product.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">bundledProducts</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-ProductID">ProductID</a>]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Bij een combiproduct of set kunnen alle onderliggende producten in dit attribuut worden opgenomen: een array met de productIds van producten die onderdeel zijn van de set of het combiproduct. Dit veld is verplicht voor sets van digitale producten. Dit veld is optioneel (maar aanbevolen) voor combiproducten en sets van fysieke producten.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht om in te vullen als het product een Setbeschrijving van digitale leermiddelen betreft. Advies is om ook voor combiproduct de bundledProducts te vullen met onderliggende producten. [OPEN PUNT: geen veld in het schema onderscheidt een &quot;Set&quot; van een regulier &quot;combi&quot;-product -- deze regel kan niet als if/then worden afgedwongen zonder een nieuw onderscheidend veld.]</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">firstPublishedDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum waarop het product op de markt is verschenen of de verwachte verschijningsdatum. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties).</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">deprecationDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Vanaf deze datum is er een opvolger beschikbaar; aangeraden wordt die te gebruiken. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: niet als if/then gemodelleerd, afhankelijk van externe levenscyclus-statusmatrix.]</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">supportedUntilDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Datum waarna het product niet meer besteld of verkocht kan worden. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>). Verplicht bij de status <code>no-longer-available</code> en <code>not-available-or-usable</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">endOfLifeDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Na deze datum is het product niet meer beschikbaar. Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>). Verplicht bij de status <code>no-longer-available</code> en <code>not-available-or-usable</code>.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Conform vullingsregels data passend bij status uit levenscyclus van Leermiddel (zie pagina Producten, Aanspraken en Licenties). [OPEN PUNT: zie deprecationDate.]</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-ProductInfo.specificAccessUrls">ProductInfo.specificAccessUrls</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">accessUrl</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De toegangslink naar het leermiddel.</span></td>
+      <td><span class="schema-desc">Verplicht veld.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">accessUrlType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Typeaanduiding behorende bij de toegangslink in accessUrl.</span><div class="enum-list">enum: <span class="enum-val">OIDC</span> <span class="enum-val">BP</span> <span class="enum-val">ENTREE</span></div></td>
+      <td><span class="schema-desc">Verplicht veld.</span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-ProductInfo.media">ProductInfo.media</h3>
+<div class="description"><p>Collectie van mediaobjecten die getoond kunnen worden bij het product.</p></div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">publisherThumbnailUrl</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-Media">Media</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Referentie naar een logo van de leermiddelenaanbieder, om als thumbnail te tonen.</span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">mainThumbnailUrl</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-Media">Media</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Referentie naar een foto, video of document die als thumbnail getoond kan worden bij het product.</span></td>
       
     </tr>
   </tbody>
