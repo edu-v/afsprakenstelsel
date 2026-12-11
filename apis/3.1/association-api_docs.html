@@ -52,6 +52,12 @@
     .enum-val { display: inline-block; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; margin: 1px 2px 1px 0; }
     .ref-link { font-family: monospace; font-size: 10px; color: #555; }
     .schema-desc { font-size: 11px; color: #555; line-height: 1.4; }
+    a.ref-link { text-decoration: none; } a.ref-link:hover { text-decoration: underline; }
+    .toc { columns: 3; font-size: 12px; margin: 0 0 24px; padding-left: 18px; }
+    .toc a { color: #555; text-decoration: none; font-family: monospace; }
+    .md-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    .md-table th, .md-table td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; }
+    .md-table th { background: #f7f7f7; }
 
     /* Contact footer */
     .footer { margin-top: 48px; font-size: 11px; color: #aaa; border-top: 1px solid #eee; padding-top: 12px; }
@@ -60,14 +66,14 @@
 <body>
 
 <h1>Association API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 19 November 2026 &nbsp;|&nbsp; Bron: association-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 11 December 2026 &nbsp;|&nbsp; Bron: association-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v1.2.0-rc.1</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v1.2.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>1.2.0-rc.1</td></tr>
+<tr><td>Versie</td><td>1.2.0-rc.2</td></tr>
 <tr><td>Afkorting</td><td>ASC</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Doorgifte Administratie</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -77,7 +83,7 @@
 </table>
 
 <h2>Beschrijving</h2>
-<div class="description"><p>The Association API is implemented by the <code>Administratiesysteem onderwijsdeelnemer</code>.</p><p>The Association API has the following objects:</p><ul><li>SchoolPeriod: the school period in which this school is organized.</li><li>Enrollment: an enrollment of a student into a StudyYear or subject.</li><li>Assignment: an assignment of an employee to a Group or a student.</li><li>Group: a class or lesson-group of students and the employees that are assigned to it.</li></ul><p>These objects could be considered open data from the school. As a data owner, the school authorizes the exchange of this information towards suppliers.<br>All consuming reference components require consent to request data from the Association API.<br>The Notifications API can be used by consuming reference components to receive notifications about new, modified, or deleted entities within the Association API.</p><p>The Association API has a scope of primary and secondary education. Vocational education is out of scope. For Vocational Education we advise to use the <a href="https://openonderwijsapi.nl/" target="_blank">Open Education API (OOAPI)</a>.</p></div>
+<div class="description"><p>De Association API wordt geïmplementeerd door het <code>Administratiesysteem onderwijsdeelnemer</code>.</p><p>De Association API heeft de volgende objecten:</p><ul><li>SchoolPeriod: de schoolperiode waarin de school is georganiseerd.</li><li>Enrollment: een inschrijving van een onderwijsdeelnemer op een leerjaar (StudyYear) of vak.</li><li>Assignment: een toewijzing van een onderwijsmedewerker aan een groep of een onderwijsdeelnemer.</li><li>Group: een stamgroep of lesgroep van onderwijsdeelnemers en de onderwijsmedewerkers die eraan zijn toegewezen.</li></ul><p>Deze objecten kunnen worden beschouwd als open data van de school. Als eigenaar van de gegevens geeft de school toestemming voor de uitwisseling van deze informatie met leveranciers.<br>Alle afnemende referentiecomponenten hebben toestemming (consent) nodig om gegevens op te vragen bij de Association API.<br>Met de Notifications API kunnen afnemende referentiecomponenten meldingen ontvangen over nieuwe, gewijzigde of verwijderde entiteiten in de Association API.</p><p>De Association API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de <a href="https://openonderwijsapi.nl/" target="_blank">Open Onderwijs API (OOAPI)</a>.</p><p><strong>Statuscodes Association API (20xx)</strong></p><ul><li><code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.</li><li><code>2002</code> - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.</li><li><code>2003</code> - StudyOffering unknown: De aangeboden opleiding is onbekend.</li><li><code>2004</code> - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.</li><li><code>2005</code> - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.</li><li><code>2006</code> - Assignment unknown: De identifier van de toewijzing is onbekend.</li><li><code>2007</code> - Group unknown: De identifier van de groep is onbekend.</li><li><code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.</li><li><code>2009</code> - Enrollment unknown: De identifier van de inschrijving is onbekend.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
   <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
@@ -147,77 +153,78 @@
 </table>
 
 <h2>Schemas</h2>
-<h3>SchoolPeriod</h3>
-<div class="description"><p>The SchoolPeriod object with its title startDate and endDate.</p></div><div class="toelichting">Het object SchoolPeriod beschrijft de periodes waarin onderwijs wordt gegeven binnen de onderwijsaanbieder. De velden uit het object zijn gebaseerd op een AcademicSession zoals ook beschreven in de internationale 1EdTech standaard OneRoster.</div>
+<ul class="toc"><li><a href="#schema-SchoolPeriod">SchoolPeriod</a></li><li><a href="#schema-Enrollment">Enrollment</a></li><li><a href="#schema-UserReference">UserReference</a></li><li><a href="#schema-LocationReference">LocationReference</a></li><li><a href="#schema-SchoolReference">SchoolReference</a></li><li><a href="#schema-Assignment">Assignment</a></li><li><a href="#schema-Group">Group</a></li><li><a href="#schema-StatusResponse">StatusResponse</a></li></ul>
+<h3 id="schema-SchoolPeriod">SchoolPeriod</h3>
+<div class="description"><p>Het object SchoolPeriod met de titel, startdatum en einddatum.</p></div><div class="toelichting">Het object SchoolPeriod beschrijft de periodes waarin onderwijs wordt gegeven binnen de onderwijsaanbieder. De velden uit het object zijn gebaseerd op een AcademicSession zoals ook beschreven in de internationale 1EdTech standaard OneRoster.</div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="field-name">schoolPeriodId</span></td>
-      <td><span class="field-type">string (string)</span></td>
+      <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A unique identifier for this SchoolPeriod object. For a full schoolyear this identifier has the format &quot;beginyear-endyear&quot;, for example &quot;2024-2025&quot;. Otherwise this identifier is a UUID. This is the UUID that Consumers will refer to when making API calls, or when needing to identify an object.</span></td>
-      <td><span class="schema-desc">2021-2022</span></td><td><span class="schema-desc">"startschooljaar-eindschooljaar" als het een schooljaar betreft en anders moet het veld worden gevuld met een UUID.</span></td>
+      <td><span class="schema-desc">Een unieke identifier voor het object. Voor een volledig schooljaar heeft deze identifier het formaat &quot;beginjaar-eindjaar&quot;, bijvoorbeeld &quot;2024-2025&quot;. In andere gevallen is deze identifier een UUID. Dit is de UUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.</span></td>
+      <td><span class="schema-desc">2021-2022</span></td><td><span class="schema-desc">&quot;startschooljaar-eindschooljaar&quot; als het een schooljaar betreft en anders moet het veld worden gevuld met een UUID.</span></td>
     </tr>    <tr>
       <td><span class="field-name">title</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of the SchoolPeriod.</span></td>
+      <td><span class="schema-desc">Naam van de schoolperiode.</span></td>
       <td><span class="schema-desc">2021-2022 / 2022H1</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">type</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The type of SchoolPeriod. An enumerated value is used: - gradingPeriod: Denotes a period over which some grade/result is to be awarded. - schoolYear: Denotes the school year. - semester: Denotes a semester period. Typically there are two semesters per schoolYear. - term: Denotes a term period. Typically there are three terms per schoolYear.  ENUM values are corresponding the OneRoster <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Union_SessionTypeEnumExt" target="_blank">AcademicSession SessionType</a>.</span><div class="enum-list">enum: <span class="enum-val">gradingPeriod</span> <span class="enum-val">schoolYear</span> <span class="enum-val">semester</span> <span class="enum-val">term</span></div></td>
+      <td><span class="schema-desc">Het type schoolperiode. Hierbij wordt een ENUM gehanteerd: - gradingPeriod: een periode waarover een cijfer of resultaat wordt toegekend. - schoolYear: het schooljaar. - semester: een semester. Meestal zijn er twee semesters per schooljaar. - term: een trimester. Meestal zijn er drie trimesters per schooljaar.  De ENUM-waarden komen overeen met OneRoster <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Union_SessionTypeEnumExt" target="_blank">AcademicSession SessionType</a>.</span><div class="enum-list">enum: <span class="enum-val">gradingPeriod</span> <span class="enum-val">schoolYear</span> <span class="enum-val">semester</span> <span class="enum-val">term</span></div></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">De waardelijst is overgenomen vanuit OneRoster voor SessionType van een AcademicSession.</span></td>
     </tr>    <tr>
       <td><span class="field-name">superSchoolPeriod</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The link to a hierarchically higher Schoolperiod object. For example for a semester this is the schoolYear.</span></td>
+      <td><span class="schema-desc">Een referentie naar een hiërarchisch bovenliggend SchoolPeriod-object. Voor een semester is dat bijvoorbeeld het schoolYear.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">De superSchoolPeriod van een semester is bijvoorbeeld het schoolYear.</span></td>
     </tr>    <tr>
       <td><span class="field-name">subSchoolPeriods</span></td>
       <td><span class="field-type">array[string]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The link to hierarchically lower Schoolperiod objects. For example for a schoolYear these are its semesters.</span></td>
+      <td><span class="schema-desc">Referenties naar hiërarchisch onderliggende SchoolPeriod-objecten. Voor een schoolYear zijn dat bijvoorbeeld de semesters.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">De subSchoolPeriods van een schoolYear zijn bijvoorbeeld de semesters.</span></td>
     </tr>    <tr>
       <td><span class="field-name">startDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The start date for the SchoolPeriod (inclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
+      <td><span class="schema-desc">Startdatum van de schoolperiode (inclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">2022-08-01</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">endDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The end date for the SchoolPeriod (exclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
+      <td><span class="schema-desc">Einddatum van de schoolperiode (exclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">De status is een verplicht veld en geeft aan of het object al dan niet verwijderd kan worden.</span></td>
     </tr>    <tr>
       <td><span class="field-name">dateCreated</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dateLastModified</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
 
-<h3>Enrollment</h3>
-<div class="description"><p>The Enrollment object for a student into a StudyYear or SubjectOffering for a SchoolPeriod.</p></div><div class="toelichting">Het object Enrollment beschrijft de inschrijving van een onderwijsdeelnemer op een AangebodenOpleiding of een AangebodenVak voor een schoolperiode op een onderwijsaanbieder.</div>
+<h3 id="schema-Enrollment">Enrollment</h3>
+<div class="description"><p>Het object Enrollment (Inschrijving) van een onderwijsdeelnemer op een leerjaar (StudyYear) of vak (SubjectOffering) binnen een schoolperiode.</p></div><div class="toelichting">Het object Enrollment beschrijft de inschrijving van een onderwijsdeelnemer op een AangebodenOpleiding of een AangebodenVak voor een schoolperiode op een onderwijsaanbieder.</div>
 <div class="toelichting">Indien enrollmentType = study: verplicht: study, studyYear</div><div class="toelichting">Indien enrollmentType = subject: verplicht: subject</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
   <tbody>
@@ -225,247 +232,91 @@
       <td><span class="field-name">enrollmentId</span></td>
       <td><span class="field-type">string (uuid)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A unique identifier for this Enrollment object. This is the GUID that Consumers will refer to when making API calls, or when needing to identify an object.</span></td>
+      <td><span class="schema-desc">Een unieke identifier voor het object. Dit is de GUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">student</span></td>
-      <td><span class="ref-link">→ UserReference</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-UserReference">UserReference</a></span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The Student to which this enrollment object belongs.</span></td>
+      <td><span class="schema-desc">Een referentie naar een onderwijsdeelnemer.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">enrollmentType</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The type of enrollment, being one of: - study: an enrollment into a StudyOffering offered by the School. - subject: an enrollment into a SubjectOffering offered by the School.</span><div class="enum-list">enum: <span class="enum-val">study</span> <span class="enum-val">subject</span></div></td>
+      <td><span class="schema-desc">Het type inschrijving, een van: - study: een inschrijving op een AangebodenOpleiding (StudyOffering) van de school. - subject: een inschrijving op een AangebodenVak (SubjectOffering) van de school.</span><div class="enum-list">enum: <span class="enum-val">study</span> <span class="enum-val">subject</span></div></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">study</span></td>
       <td><span class="field-type">string (uuid)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A reference to the studyOfferingId of the StudyOffering in case this enrollment is of the enrollmentType <code>study</code>.</span></td>
+      <td><span class="schema-desc">Een referentie naar de studyOfferingId van de AangebodenOpleiding (StudyOffering) waarop de onderwijsdeelnemer is ingeschreven, als deze inschrijving van enrollmentType <code>study</code> is.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar studyOfferingId. Verplicht indien het enrollmentType study betreft.</span></td>
     </tr>    <tr>
       <td><span class="field-name">studyPublicId</span></td>
       <td><span class="field-type">string (uuid)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A reference to the public id of the StudyOffering in RIO in case this enrollment is of the enrollmentType <code>study</code></span></td>
+      <td><span class="schema-desc">Een referentie naar de AangebodenOpleiding in RIO (publieke id), als deze inschrijving van enrollmentType <code>study</code> is.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar id in RIO.</span></td>
     </tr>    <tr>
       <td><span class="field-name">studyYear</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The study year of this object in case the enrollment is of the enrollmentType &#x27;study&#x27;  Example values are:   - Basisschool: 0, 1, 2, 3, 4, 5, 6, 7 or 8   - VMBO: 1, 2, 3 or 4   - HAVO: 1, 2, 3, 4 or 5   - VWO: 1, 2, 3, 4, 5 or 6</span></td>
+      <td><span class="schema-desc">Het opleidingsjaar waarop deze inschrijving van toepassing is, als de inschrijving van enrollmentType <code>study</code> is.  Voorbeeldwaarden:   - Basisschool: 0, 1, 2, 3, 4, 5, 6, 7 of 8   - VMBO: 1, 2, 3 of 4   - HAVO: 1, 2, 3, 4 of 5   - VWO: 1, 2, 3, 4, 5 of 6</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht indien het enrollmentType study betreft.</span></td>
     </tr>    <tr>
       <td><span class="field-name">location</span></td>
-      <td><span class="ref-link">→ LocationReference</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-LocationReference">LocationReference</a></span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The Location to which this enrollment object belongs.</span></td>
+      <td><span class="schema-desc">De locatie van de AangebodenOpleiding waar de onderwijsdeelnemer op is ingeschreven.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">subject</span></td>
       <td><span class="field-type">string (uuid)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A reference to the subjectOfferingId of the SubjectOffering in case this enrollment is of the enrollmentType <code>subject</code>.</span></td>
+      <td><span class="schema-desc">Een referentie naar de subjectOfferingId van het AangebodenVak (SubjectOffering) waarop de onderwijsdeelnemer is ingeschreven, als deze inschrijving van enrollmentType <code>subject</code> is.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar subjectOfferingId. Verplicht indien het enrollmentType subject betreft.</span></td>
     </tr>    <tr>
       <td><span class="field-name">schoolPeriod</span></td>
-      <td><span class="field-type">string (string)</span></td>
+      <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A reference to the schoolPeriodId of the SchoolPeriod where this enrollment is part of.</span></td>
+      <td><span class="schema-desc">Een referentie naar het SchoolPeriod-object (schoolPeriodId) waarbinnen de inschrijving valt.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.</span></td>
     </tr>    <tr>
       <td><span class="field-name">beginDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The start date on which the enrollment becomes active (inclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
+      <td><span class="schema-desc">Begindatum van de inschrijving (inclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">2022-08-01</span></td><td><span class="schema-desc">De begindatum van de inschrijving kan afwijken van de startdatum van de schoolperiode.</span></td>
     </tr>    <tr>
       <td><span class="field-name">endDate</span></td>
       <td><span class="field-type">string (date)</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The end date on which the enrollment becomes inactive (exclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
+      <td><span class="schema-desc">Einddatum van de inschrijving (exclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
       <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">De einddatum is een verplicht veld indien de inschrijving eerder afloopt dan de schoolperiode.</span></td>
     </tr>    <tr>
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc">De status is een verplicht veld en geeft aan of het object al dan niet verwijderd kan worden.</span></td>
     </tr>    <tr>
       <td><span class="field-name">dateCreated</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">dateLastModified</span></td>
       <td><span class="field-type">string (date-time)</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
 
-<h3>Assignment</h3>
-<div class="description"><p>The Assignment object for an employee to a Group or Student for a SchoolPeriod.</p></div><div class="toelichting">Het object Assignment beschrijft de toewijzing van een onderwijsmedewerker aan een groep of individu voor een schoolperiode op een onderwijsaanbieder.</div>
-<div class="toelichting">Indien assignmentType is class-teacher of teacher: verplicht: group</div><div class="toelichting">Indien assignmentType = coach: verplicht: student</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">assignmentId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A unique identifier for this Assignment object. This is the identifier that Consumers will refer to when making API calls, or when needing to identify an object.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">employee</span></td>
-      <td><span class="ref-link">→ UserReference</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The Employee to which this assignment object belongs.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">assignmentType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The type of assignment, being one of: - class-teacher: an assignment to a class. - teacher: an assignment to a lesson group for a subject. - coach: an assignment to an individual student.</span><div class="enum-list">enum: <span class="enum-val">class-teacher</span> <span class="enum-val">teacher</span> <span class="enum-val">coach</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">group</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A reference to the groupId of the Group in case this assignment is of the assignmentType <code>class-teacher</code> or <code>teacher</code>  and the student is assigned to a Group for a single subject  .</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar groupId. Verplicht indien het assignmentType class-teacher of teacher betreft.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">subject</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A reference to the subjectOfferingId of the SubjectOffering in case this assignment is of the assignmentType <code>teacher</code>.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar subjectOfferingId. Dit is een verplicht veld indien het assignmentType teacher betreft én de onderwijsmedewerker voor een enkel AangebodenVak toegewezen is aan de groep.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">student</span></td>
-      <td><span class="ref-link">→ UserReference</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A reference to a Student in case this assignment is of the assignmentType <code>coach</code>.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht indien het assignmentType coach betreft.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">schoolPeriod</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A reference to the schoolPeriodId of the SchoolPeriod where this assignment is part of.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">beginDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The start date on which the assignment becomes active (inclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc">2022-08-01</span></td><td><span class="schema-desc">De begindatum van de toewijzing kan afwijken van de startdatum van de schoolperiode.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">endDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The end date on which the assignment becomes inactive (exclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">De einddatum is een verplicht veld indien de toewijzing eerder afloopt dan de schoolperiode.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De status is een verplicht veld en geeft aan of het object al dan niet verwijderd kan worden.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>Group</h3>
-<div class="description"><p>The Group object in which Students follow their education and Employees are assigned to within a SchoolPeriod.</p></div><div class="toelichting">In het Group object worden de stamgroepen en lesgroepen van een onderwijsaanbieder in een bepaalde schoolperiode uitgewisseld. De werkingsregel is dat de onderwijsmedewerker die middels een toewijzing gekoppeld is aan de Group ook daadwerkelijk alle voortgang en resultaten van de onderwijsdeelnemers in het vak mag inzien.</div>
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">groupId</span></td>
-      <td><span class="field-type">string (string)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A unique identifier for this Group object. This is the GUID that Consumers will refer to when making API calls, or when needing to identify an object.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Waarde mag niet gewijzigd worden.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">groupName</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The name of this Group.</span></td>
-      <td><span class="schema-desc">A4bBiol</span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">groupType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The type of group, being one of: - class: a <code>stamgroep</code> where students are rostered into for their StudyOffering(s) - lesson-group: a <code>lesgroep</code> where students are rostered into to follow a SubjectOffering.</span><div class="enum-list">enum: <span class="enum-val">class</span> <span class="enum-val">lesson-group</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">students</span></td>
-      <td><span class="field-type">array[UserReference]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The Students which are member of this group.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Onderwijsdeelnemers worden aan het Group object toegevoegd conform de volgende regels: als de requestdatum na de begindatum van de groep zit, alle onderwijsdeelnemers die op de datum van de requestdatum daadwerkelijk lid zijn van de groep (dus niet de onderwijsdeelnemers die in de toekomst lid worden van de groep); als de requestdatum voor de begindatum van de groep zit, voor alle onderwijsdeelnemers die vanaf de begindatum in de groep zitten (dit is vooral handig om de groepen voor het volgende schooljaar uit te wisselen).</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">assignments</span></td>
-      <td><span class="field-type">array[string]</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The Assignments of Employees that are assigned to this group.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar assignmentId.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">schoolPeriod</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A reference to the schoolPeriodId of the SchoolPeriod where this group is part of.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">beginDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The start date on which the group becomes active (inclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc">2022-08-01</span></td><td><span class="schema-desc">De begindatum van de groep kan afwijken van de startdatum van de schoolperiode.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">endDate</span></td>
-      <td><span class="field-type">string (date)</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The end date on which the group becomes inactive (exclusive). Format: YYYY-MM-DD (according to RFC3339).</span></td>
-      <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">De einddatum is een verplicht veld indien de groep eerder afloopt dan de schoolperiode.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">status</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">The status field gives an indication to Consumers about the status of an object. Consumers can delete objects that are flagged <code>tobedeleted</code>  as such if they wish.  The status attribute is based on the <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class from OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De status is een verplicht veld en geeft aan of het object al dan niet verwijderd kan worden.</span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateCreated</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was first created. Format: According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>    <tr>
-      <td><span class="field-name">dateLastModified</span></td>
-      <td><span class="field-type">string (date-time)</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Indicates the date and time the object was last modified. Format:  According to openapi in ZULU time as specified in RFC 3339, section 5.6.</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>UserReference</h3>
+<h3 id="schema-UserReference">UserReference</h3>
 
 <div class="toelichting">Indien userMasterIdentifier leeg: verplicht: userIds</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -474,18 +325,18 @@
       <td><span class="field-name">userMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a User. For Students the ECK iD is used. For Employees this value is empty. There is no primary identifier for Employees. (either userMasterIdentifier or userIds is required)</span></td>
+      <td><span class="schema-desc">De primaire identifier van een gebruiker. Voor onderwijsdeelnemers wordt het ECK iD gebruikt. Voor onderwijsmedewerkers is deze waarde leeg: er is geen primaire identifier voor onderwijsmedewerkers. (userMasterIdentifier of userIds is verplicht)</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">userIds</span></td>
       <td><span class="ref-link">→ array[UserReference.userIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for a User. This value is used whenever the primary identifier is not available. For Employees this value is mandatory. (either userMasterIdentifier or userIds is required)</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. Voor onderwijsmedewerkers is deze waarde verplicht. (userMasterIdentifier of userIds is verplicht)</span></td>
       
     </tr>
   </tbody>
 </table>
-<h3>UserReference.userIds</h3>
+<h3 id="schema-UserReference.userIds">UserReference.userIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -506,49 +357,8 @@
   </tbody>
 </table>
 
-<h3>SchoolReference</h3>
-<div class="description"><p>A reference to a School organisation.</p></div>
-<div class="toelichting">Indien organisationMasterIdentifier gevuld: niet toegestaan: organisationIds; anders verplicht: organisationIds</div><table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">organisationMasterIdentifier</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a School. For Schools the <code>OnderwijsaanbiederId</code> is used. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">organisationIds</span></td>
-      <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
-      <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the School. This value is used whenever the primary identifier is not available. (exactly one of organisationMasterIdentifier or organisationIds must be present)</span></td>
-      
-    </tr>
-  </tbody>
-</table>
-<h3>SchoolReference.organisationIds</h3>
-
-<table class="schema-table">
-  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><span class="field-name">organisationId</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span></td>
-      
-    </tr>    <tr>
-      <td><span class="field-name">organisationIdType</span></td>
-      <td><span class="field-type">string</span></td>
-      <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">OIE_CODE</span> <span class="enum-val">BP_ID</span> <span class="enum-val">DD_ID</span> <span class="enum-val">AS_ID</span> <span class="enum-val">V_ID</span></div></td>
-      
-    </tr>
-  </tbody>
-</table>
-
-<h3>LocationReference</h3>
-<div class="description"><p>A reference to a Location of a School.</p></div><div class="toelichting">Een referentie naar een locatie bevat de primaire identifier (eerste voorkeur) en indien deze niet beschikbaar is door een uitzonderingssituatie een secundaire identifier.</div>
+<h3 id="schema-LocationReference">LocationReference</h3>
+<div class="description"><p>Referentie naar een locatie van een school.</p></div><div class="toelichting">Een referentie naar een locatie bevat de primaire identifier (eerste voorkeur) en indien deze niet beschikbaar is door een uitzonderingssituatie een secundaire identifier.</div>
 <div class="toelichting">Indien locationMasterIdentifier leeg: verplicht: locationIds</div><table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
   <tbody>
@@ -556,24 +366,24 @@
       <td><span class="field-name">locationMasterIdentifier</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">The primary identifier for a Location. For Locations the <code>Onderwijslocatie</code> aka <code>OL_CODE</code> is used. (either locationMasterIdentifier or locationIds is required)</span></td>
-      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De werkingsregel is dat de primaire identifier wordt gehanteerd in de berichten. De primaire identifier voor locatie is de onderwijslocatie (OL_CODE). In geval van een uitzonderingssituatie kan gebruik gemaakt worden van een secundaire identifier.</span></td>
+      <td><span class="schema-desc">De primaire identifier voor een locatie. Voor locaties wordt de <code>Onderwijslocatie</code> (<code>OL_CODE</code>) gebruikt. (locationMasterIdentifier of locationIds is verplicht)</span></td>
+      <td><span class="schema-desc">112X995</span></td><td><span class="schema-desc">De werkingsregel is dat de primaire identifier wordt gehanteerd in de berichten. De primaire identifier voor locatie is de onderwijslocatie (OL_CODE). In geval van een uitzonderingssituatie kan gebruik gemaakt worden van een secundaire identifier.</span></td>
     </tr>    <tr>
       <td><span class="field-name">locationIds</span></td>
       <td><span class="ref-link">→ array[LocationReference.locationIds]</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">A secondary identifier for the Location. For Locations the <code>Vestigingserkenning</code> aka <code>VE_CODE</code> is used. This value is used whenever the primary identifier is not available. (either locationMasterIdentifier or locationIds is required)</span></td>
-      <td><span class="schema-desc">[{"locationId": "string", "locationIdType": "VE_CODE"}]</span></td><td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt, wordt naast het Id ook het Type gespecificeerd. De secundaire identifier voor locatie is de vestigingserkenning (VE_CODE).</span></td>
+      <td><span class="schema-desc">Een secundaire identifier voor de locatie. Voor locaties wordt de <code>Vestigingserkenning</code> (<code>VE_CODE</code>) gebruikt. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (locationMasterIdentifier of locationIds is verplicht)</span></td>
+      <td><span class="schema-desc">[{&quot;locationId&quot;: &quot;string&quot;, &quot;locationIdType&quot;: &quot;VE_CODE&quot;}]</span></td><td><span class="schema-desc">Zodra een secundaire identifier voor een uitzonderingssituatie gehanteerd wordt, wordt naast het Id ook het Type gespecificeerd. De secundaire identifier voor locatie is de vestigingserkenning (VE_CODE).</span></td>
     </tr>    <tr>
       <td><span class="field-name">name</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">A name for the Location.</span></td>
+      <td><span class="schema-desc">Naam behorende bij de locatie.</span></td>
       <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
     </tr>
   </tbody>
 </table>
-<h3>LocationReference.locationIds</h3>
+<h3 id="schema-LocationReference.locationIds">LocationReference.locationIds</h3>
 
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
@@ -594,8 +404,205 @@
   </tbody>
 </table>
 
-<h3>StatusResponse</h3>
-<div class="description"><p>Functional status code and status message.</p></div>
+<h3 id="schema-SchoolReference">SchoolReference</h3>
+<div class="description"><p>Referentie naar een onderwijsorganisatie (school).</p></div>
+<div class="toelichting">Indien organisationMasterIdentifier leeg: verplicht: organisationIds</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">organisationMasterIdentifier</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">De primaire identifier van een school. Voor scholen wordt de <code>OnderwijsaanbiederId</code> gebruikt. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc">104A158</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">organisationIds</span></td>
+      <td><span class="ref-link">→ array[SchoolReference.organisationIds]</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is. (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)</span></td>
+      <td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="schema-SchoolReference.organisationIds">SchoolReference.organisationIds</h3>
+
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">organisationId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span></td>
+      
+    </tr>    <tr>
+      <td><span class="field-name">organisationIdType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc"></span><div class="enum-list">enum: <span class="enum-val">OIE_CODE</span> <span class="enum-val">BP_ID</span> <span class="enum-val">DD_ID</span> <span class="enum-val">AS_ID</span> <span class="enum-val">V_ID</span></div></td>
+      
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Assignment">Assignment</h3>
+<div class="description"><p>Het object Assignment (Toewijzing) van een onderwijsmedewerker aan een groep of onderwijsdeelnemer binnen een schoolperiode.</p></div><div class="toelichting">Het object Assignment beschrijft de toewijzing van een onderwijsmedewerker aan een groep of individu voor een schoolperiode op een onderwijsaanbieder.</div>
+<div class="toelichting">Indien assignmentType is class-teacher of teacher: verplicht: group</div><div class="toelichting">Indien assignmentType = coach: verplicht: student</div><table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">assignmentId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een unieke identifier voor het object. Dit is de identifier waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.</span></td>
+      <td><span class="schema-desc">1ad4d41c-921a-4767-adc0-12bbf912f9dd</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">employee</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-UserReference">UserReference</a></span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een referentie naar een onderwijsmedewerker.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">assignmentType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het type toewijzing, een van: - class-teacher: een toewijzing aan een klas. - teacher: een toewijzing aan een lesgroep voor een vak. - coach: een toewijzing aan een individuele onderwijsdeelnemer.</span><div class="enum-list">enum: <span class="enum-val">class-teacher</span> <span class="enum-val">teacher</span> <span class="enum-val">coach</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">group</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Verwijzing naar het groupId van de groep waaraan de onderwijsmedewerker is toegewezen. Verplicht bij assignmentType <code>class-teacher</code> (een klas) en <code>teacher</code> (een lesgroep voor een vak).</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar groupId. Verplicht indien het assignmentType class-teacher of teacher betreft.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">subject</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een referentie naar de subjectOfferingId van het AangebodenVak (SubjectOffering) dat wordt onderwezen, als deze toewijzing van assignmentType <code>teacher</code> is.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar subjectOfferingId. Dit is een verplicht veld indien het assignmentType teacher betreft én de onderwijsmedewerker voor een enkel AangebodenVak toegewezen is aan de groep.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">student</span></td>
+      <td><span class="ref-link">→ <a class="ref-link" href="#schema-UserReference">UserReference</a></span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Een referentie naar een onderwijsdeelnemer aan wie de onderwijsmedewerker is toegewezen, als deze toewijzing van assignmentType <code>coach</code> is.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verplicht indien het assignmentType coach betreft.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">schoolPeriod</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een referentie naar het SchoolPeriod-object (schoolPeriodId) waarbinnen de toewijzing valt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">beginDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Begindatum van de toewijzing (inclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2022-08-01</span></td><td><span class="schema-desc">De begindatum van de toewijzing kan afwijken van de startdatum van de schoolperiode.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">endDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Einddatum van de toewijzing (exclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">De einddatum is een verplicht veld indien de toewijzing eerder afloopt dan de schoolperiode.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De status is een verplicht veld en geeft aan of het object al dan niet verwijderd kan worden.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-Group">Group</h3>
+<div class="description"><p>Het object Group waarin onderwijsdeelnemers hun onderwijs volgen en waaraan onderwijsmedewerkers binnen een schoolperiode zijn toegewezen.</p></div><div class="toelichting">In het Group object worden de stamgroepen en lesgroepen van een onderwijsaanbieder in een bepaalde schoolperiode uitgewisseld. De werkingsregel is dat de onderwijsmedewerker die middels een toewijzing gekoppeld is aan de Group ook daadwerkelijk alle voortgang en resultaten van de onderwijsdeelnemers in het vak mag inzien.</div>
+<table class="schema-table">
+  <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th><th>Voorbeeld</th><th>Vullingsregel</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="field-name">groupId</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een unieke identifier voor het object. Dit is de GUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.</span></td>
+      <td><span class="schema-desc">3EFDC9BE-9127-4008-8809-8A24165315AF</span></td><td><span class="schema-desc">Waarde mag niet gewijzigd worden.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">groupName</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Naam van de groep.</span></td>
+      <td><span class="schema-desc">A4bBiol</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">groupType</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het type groep, een van: - class: een <code>stamgroep</code> waarin onderwijsdeelnemers zijn ingedeeld voor hun AangebodenOpleiding(en) - lesson-group: een <code>lesgroep</code> waarin onderwijsdeelnemers zijn ingedeeld om een AangebodenVak te volgen.</span><div class="enum-list">enum: <span class="enum-val">class</span> <span class="enum-val">lesson-group</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">students</span></td>
+      <td><span class="field-type">array[<a class="ref-link" href="#schema-UserReference">UserReference</a>]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Referentie naar de onderwijsdeelnemers die lid zijn van de stamgroep of de lesgroep.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Onderwijsdeelnemers worden aan het Group object toegevoegd conform de volgende regels: als de requestdatum na de begindatum van de groep zit, alle onderwijsdeelnemers die op de datum van de requestdatum daadwerkelijk lid zijn van de groep (dus niet de onderwijsdeelnemers die in de toekomst lid worden van de groep); als de requestdatum voor de begindatum van de groep zit, voor alle onderwijsdeelnemers die vanaf de begindatum in de groep zitten (dit is vooral handig om de groepen voor het volgende schooljaar uit te wisselen).</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">assignments</span></td>
+      <td><span class="field-type">array[string]</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">De toewijzingen (Assignment) van onderwijsmedewerkers aan deze groep.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar assignmentId.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">schoolPeriod</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Een referentie naar het SchoolPeriod-object (schoolPeriodId) waarbinnen de groep valt.</span></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">beginDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Begindatum van de groep (inclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2022-08-01</span></td><td><span class="schema-desc">De begindatum van de groep kan afwijken van de startdatum van de schoolperiode.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">endDate</span></td>
+      <td><span class="field-type">string (date)</span></td>
+      <td><span class="badge-o">O</span></td>
+      <td><span class="schema-desc">Einddatum van de groep (exclusief). Formaat: JJJJ-MM-DD (volgens <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339</a>).</span></td>
+      <td><span class="schema-desc">2023-07-31</span></td><td><span class="schema-desc">De einddatum is een verplicht veld indien de groep eerder afloopt dan de schoolperiode.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">status</span></td>
+      <td><span class="field-type">string</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering <code>tobedeleted</code> desgewenst verwijderen.  Het statusattribuut is gebaseerd op de <a href="https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base" target="_blank">Base Class uit OneRoster</a>.</span><div class="enum-list">enum: <span class="enum-val">active</span> <span class="enum-val">tobedeleted</span></div></td>
+      <td><span class="schema-desc"></span></td><td><span class="schema-desc">De status is een verplicht veld en geeft aan of het object al dan niet verwijderd kan worden.</span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateCreated</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2017-07-21T17:32:28Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>    <tr>
+      <td><span class="field-name">dateLastModified</span></td>
+      <td><span class="field-type">string (date-time)</span></td>
+      <td><span class="badge-v">V</span></td>
+      <td><span class="schema-desc">Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in <a href="https://www.rfc-editor.org/rfc/rfc3339#section-5.6" target="_blank">RFC 3339, sectie 5.6</a>.</span></td>
+      <td><span class="schema-desc">2022-08-11T15:31:12Z</span></td><td><span class="schema-desc"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="schema-StatusResponse">StatusResponse</h3>
+<div class="description"><p>Functionele statuscode en statusmelding.</p></div>
 <table class="schema-table">
   <thead><tr><th>Veld</th><th>Type</th><th>V/O</th><th>Omschrijving</th></tr></thead>
   <tbody>
@@ -603,13 +610,13 @@
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functional status code, as defined in &quot;Status- en foutcodes 1.0.0&quot;. Codes are sent as integers without leading zeros (0011 = 11).  Algemeen (00xx) - applies to every API:   * <code>0000</code> - OK: Bevraging succesvol (HTTP 200).   * <code>0001</code> - Created: Bericht heeft geleid tot registratie van een nieuwe entiteit (HTTP 201).   * <code>0002</code> - Accepted: Bericht geaccepteerd (HTTP 202).   * <code>0011</code> - Schema incorrect: Schemavalidatie niet succesvol (HTTP 400).   * <code>0012</code> - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion niet verwerken (HTTP 400).   * <code>0021</code> - scope required: Leverancier is niet geautoriseerd voor scope (HTTP 401).   * <code>0022</code> - consent required: Informatieobject van classificatie IV zonder geactiveerde gegevensdienst (HTTP 403).   * <code>0023</code> - school unknown: De client communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server (HTTP 400).   * <code>0099</code> - Overige reden: Vullingsregel: neem in statusMessage een beschrijving van de reden op.  Association API (20xx):   * <code>2001</code> - School unknown: De identifier van de onderwijsorganisatie is onbekend.   * <code>2002</code> - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.   * <code>2003</code> - StudyOffering unknown: De aangeboden opleiding is onbekend.   * <code>2004</code> - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.   * <code>2005</code> - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.   * <code>2006</code> - Assignment unknown: De identifier van de toewijzing is onbekend.   * <code>2007</code> - Group unknown: De identifier van de groep is onbekend.   * <code>2008</code> - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.   * <code>2009</code> - Enrollment unknown: De identifier van de inschrijving is onbekend.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
       
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
       <td><span class="field-type">string</span></td>
       <td><span class="badge-o">O</span></td>
-      <td><span class="schema-desc">See functional status messages within the Documentation.</span></td>
+      <td><span class="schema-desc">Zie de functionele statusmeldingen in de documentatie.</span></td>
       
     </tr>
   </tbody>

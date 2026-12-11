@@ -1,32 +1,33 @@
 openapi: 3.1.1
 info:
   title: Association API
-  version: 1.2.0-rc.1
-  description: 'The Association API is implemented by the `Administratiesysteem onderwijsdeelnemer`.
+  version: 1.2.0-rc.2
+  description: |-
+    De Association API wordt geïmplementeerd door het `Administratiesysteem onderwijsdeelnemer`.
 
+    De Association API heeft de volgende objecten:
+    - SchoolPeriod: de schoolperiode waarin de school is georganiseerd.
+    - Enrollment: een inschrijving van een onderwijsdeelnemer op een leerjaar (StudyYear) of vak.
+    - Assignment: een toewijzing van een onderwijsmedewerker aan een groep of een onderwijsdeelnemer.
+    - Group: een stamgroep of lesgroep van onderwijsdeelnemers en de onderwijsmedewerkers die eraan zijn toegewezen.
 
-    The Association API has the following objects:
+    Deze objecten kunnen worden beschouwd als open data van de school. Als eigenaar van de gegevens geeft de school toestemming voor de uitwisseling van deze informatie met leveranciers.
+    Alle afnemende referentiecomponenten hebben toestemming (consent) nodig om gegevens op te vragen bij de Association API.
+    Met de Notifications API kunnen afnemende referentiecomponenten meldingen ontvangen over nieuwe, gewijzigde of verwijderde entiteiten in de Association API.
 
-    - SchoolPeriod: the school period in which this school is organized.
+    De Association API heeft als scope primair en voortgezet onderwijs. Middelbaar beroepsonderwijs valt erbuiten. Voor het mbo adviseren we de [Open Onderwijs API (OOAPI)](https://openonderwijsapi.nl/).
 
-    - Enrollment: an enrollment of a student into a StudyYear or subject.
+    **Statuscodes Association API (20xx)**
 
-    - Assignment: an assignment of an employee to a Group or a student.
-
-    - Group: a class or lesson-group of students and the employees that are assigned to it.
-
-
-    These objects could be considered open data from the school. As a data owner, the school authorizes
-    the exchange of this information towards suppliers.
-
-    All consuming reference components require consent to request data from the Association API.
-
-    The Notifications API can be used by consuming reference components to receive notifications about
-    new, modified, or deleted entities within the Association API.
-
-
-    The Association API has a scope of primary and secondary education. Vocational education is out of
-    scope. For Vocational Education we advise to use the [Open Education API (OOAPI)](https://openonderwijsapi.nl/).'
+      * `2001` - School unknown: De identifier van de onderwijsorganisatie is onbekend.
+      * `2002` - SubjectOffering unknown: De identifier van het SchoolVak is onbekend.
+      * `2003` - StudyOffering unknown: De aangeboden opleiding is onbekend.
+      * `2004` - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.
+      * `2005` - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.
+      * `2006` - Assignment unknown: De identifier van de toewijzing is onbekend.
+      * `2007` - Group unknown: De identifier van de groep is onbekend.
+      * `2008` - SchoolPeriod unknown: De identifier van de schoolperiode is onbekend.
+      * `2009` - Enrollment unknown: De identifier van de inschrijving is onbekend.
   contact:
     name: Edu-V
     url: www.edu-v.org/afsprakenstelsel
@@ -46,7 +47,7 @@ components:
   schemas:
     SchoolPeriod:
       title: SchoolPeriod
-      description: The SchoolPeriod object with its title startDate and endDate.
+      description: Het object SchoolPeriod met de titel, startdatum en einddatum.
       type: object
       x-tags:
       - SchoolPeriod
@@ -56,40 +57,28 @@ components:
       properties:
         schoolPeriodId:
           type: string
-          description: 'A unique identifier for this SchoolPeriod object.
-
-            For a full schoolyear this identifier has the format "beginyear-endyear", for example "2024-2025".
-            Otherwise this identifier is a UUID.
-
-            This is the UUID that Consumers will refer to when making API calls, or when needing to identify
-            an object.
-
-            '
-          format: string
+          description: |-
+            Een unieke identifier voor het object.
+            Voor een volledig schooljaar heeft deze identifier het formaat "beginjaar-eindjaar", bijvoorbeeld "2024-2025". In andere gevallen is deze identifier een UUID.
+            Dit is de UUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.
           x-voorbeeld: 2021-2022
           x-vullingsregel: '"startschooljaar-eindschooljaar" als het een schooljaar betreft en anders
             moet het veld worden gevuld met een UUID.'
         title:
           type: string
-          description: The name of the SchoolPeriod.
+          description: Naam van de schoolperiode.
           example: 2024-2025
           x-voorbeeld: 2021-2022 / 2022H1
         type:
           type: string
-          description: 'The type of SchoolPeriod. An enumerated value is used:
+          description: |-
+            Het type schoolperiode. Hierbij wordt een ENUM gehanteerd:
+            - gradingPeriod: een periode waarover een cijfer of resultaat wordt toegekend.
+            - schoolYear: het schooljaar.
+            - semester: een semester. Meestal zijn er twee semesters per schooljaar.
+            - term: een trimester. Meestal zijn er drie trimesters per schooljaar.
 
-            - gradingPeriod: Denotes a period over which some grade/result is to be awarded.
-
-            - schoolYear: Denotes the school year.
-
-            - semester: Denotes a semester period. Typically there are two semesters per schoolYear.
-
-            - term: Denotes a term period. Typically there are three terms per schoolYear.
-
-
-            ENUM values are corresponding the OneRoster [AcademicSession SessionType](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Union_SessionTypeEnumExt).
-
-            '
+            De ENUM-waarden komen overeen met OneRoster [AcademicSession SessionType](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Union_SessionTypeEnumExt).
           enum:
           - gradingPeriod
           - schoolYear
@@ -98,42 +87,36 @@ components:
           x-vullingsregel: De waardelijst is overgenomen vanuit OneRoster voor SessionType van een AcademicSession.
         superSchoolPeriod:
           type: string
-          description: The link to a hierarchically higher Schoolperiod object. For example for a semester
-            this is the schoolYear.
+          description: Een referentie naar een hiërarchisch bovenliggend SchoolPeriod-object. Voor een semester
+            is dat bijvoorbeeld het schoolYear.
           x-vullingsregel: De superSchoolPeriod van een semester is bijvoorbeeld het schoolYear.
         subSchoolPeriods:
           type: array
-          description: The link to hierarchically lower Schoolperiod objects. For example for a schoolYear
-            these are its semesters.
+          description: Referenties naar hiërarchisch onderliggende SchoolPeriod-objecten. Voor een schoolYear zijn
+            dat bijvoorbeeld de semesters.
           items:
             type: string
-            description: The link to a child Schoolperiod object. For example for a schoolYear this is
-              the semester.
+            description: Een referentie naar een onderliggend SchoolPeriod-object. Voor een schoolYear is dat bijvoorbeeld
+              een semester.
           x-vullingsregel: De subSchoolPeriods van een schoolYear zijn bijvoorbeeld de semesters.
         startDate:
           type: string
-          description: 'The start date for the SchoolPeriod (inclusive). Format: YYYY-MM-DD (according
-            to RFC3339).'
+          description: 'Startdatum van de schoolperiode (inclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2024-08-31'
           x-voorbeeld: '2022-08-01'
         endDate:
           type: string
-          description: 'The end date for the SchoolPeriod (exclusive). Format: YYYY-MM-DD (according to
-            RFC3339).'
+          description: 'Einddatum van de schoolperiode (exclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2025-07-31'
           x-voorbeeld: '2023-07-31'
         status:
           type: string
-          description: 'The status field gives an indication to Consumers about the status of an object.
+          description: |-
+            Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering `tobedeleted` desgewenst verwijderen.
 
-            Consumers can delete objects that are flagged `tobedeleted`  as such if they wish.
-
-
-            The status attribute is based on the [Base Class from OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
-
-            '
+            Het statusattribuut is gebaseerd op de [Base Class uit OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
           enum:
           - active
           - tobedeleted
@@ -141,14 +124,14 @@ components:
             kan worden.
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals
+            gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in
+            ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -161,7 +144,8 @@ components:
       - dateLastModified
     Enrollment:
       title: Enrollment
-      description: The Enrollment object for a student into a StudyYear or SubjectOffering for a SchoolPeriod.
+      description: Het object Enrollment (Inschrijving) van een onderwijsdeelnemer op een leerjaar (StudyYear)
+        of vak (SubjectOffering) binnen een schoolperiode.
       type: object
       x-tags:
       - Enrollment
@@ -170,75 +154,70 @@ components:
       properties:
         enrollmentId:
           type: string
-          description: 'A unique identifier for this Enrollment object.
-
-            This is the GUID that Consumers will refer to when making API calls, or when needing to identify
-            an object.
-
-            '
+          description: |-
+            Een unieke identifier voor het object.
+            Dit is de GUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.
           format: uuid
         student:
           $ref: '#/components/schemas/UserReference'
-          description: The Student to which this enrollment object belongs.
+          description: Een referentie naar een onderwijsdeelnemer.
         enrollmentType:
           type: string
-          description: 'The type of enrollment, being one of:
-
-            - study: an enrollment into a StudyOffering offered by the School.
-
-            - subject: an enrollment into a SubjectOffering offered by the School.
-
-            '
+          description: |-
+            Het type inschrijving, een van:
+            - study: een inschrijving op een AangebodenOpleiding (StudyOffering) van de school.
+            - subject: een inschrijving op een AangebodenVak (SubjectOffering) van de school.
           enum:
           - study
           - subject
         study:
           type: string
-          description: A reference to the studyOfferingId of the StudyOffering in case this enrollment
-            is of the enrollmentType `study`.
+          description: Een referentie naar de studyOfferingId van de AangebodenOpleiding (StudyOffering) waarop
+            de onderwijsdeelnemer is ingeschreven, als deze inschrijving van enrollmentType `study` is.
           format: uuid
           x-vullingsregel: Verwijzing naar studyOfferingId. Verplicht indien het enrollmentType study
             betreft.
         studyPublicId:
           type: string
-          description: A reference to the public id of the StudyOffering in RIO in case this enrollment
-            is of the enrollmentType `study`
+          description: Een referentie naar de AangebodenOpleiding in RIO (publieke id), als deze inschrijving van
+            enrollmentType `study` is.
           format: uuid
           x-vullingsregel: Verwijzing naar id in RIO.
         studyYear:
           type: integer
-          description: "The study year of this object in case the enrollment is of the enrollmentType\
-            \ 'study'\n\nExample values are:\n  - Basisschool: 0, 1, 2, 3, 4, 5, 6, 7 or 8\n  - VMBO:\
-            \ 1, 2, 3 or 4\n  - HAVO: 1, 2, 3, 4 or 5\n  - VWO: 1, 2, 3, 4, 5 or 6\n"
+          description: |-
+            Het opleidingsjaar waarop deze inschrijving van toepassing is, als de inschrijving van enrollmentType `study` is.
+
+            Voorbeeldwaarden:
+              - Basisschool: 0, 1, 2, 3, 4, 5, 6, 7 of 8
+              - VMBO: 1, 2, 3 of 4
+              - HAVO: 1, 2, 3, 4 of 5
+              - VWO: 1, 2, 3, 4, 5 of 6
           x-vullingsregel: Verplicht indien het enrollmentType study betreft.
         location:
           $ref: '#/components/schemas/LocationReference'
-          description: The Location to which this enrollment object belongs.
+          description: De locatie van de AangebodenOpleiding waar de onderwijsdeelnemer op is ingeschreven.
         subject:
           type: string
-          description: A reference to the subjectOfferingId of the SubjectOffering in case this enrollment
-            is of the enrollmentType `subject`.
+          description: Een referentie naar de subjectOfferingId van het AangebodenVak (SubjectOffering) waarop de
+            onderwijsdeelnemer is ingeschreven, als deze inschrijving van enrollmentType `subject` is.
           format: uuid
           x-vullingsregel: Verwijzing naar subjectOfferingId. Verplicht indien het enrollmentType subject
             betreft.
         schoolPeriod:
           type: string
-          description: A reference to the schoolPeriodId of the SchoolPeriod where this enrollment is
-            part of.
-          format: string
+          description: Een referentie naar het SchoolPeriod-object (schoolPeriodId) waarbinnen de inschrijving valt.
           x-vullingsregel: Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.
         beginDate:
           type: string
-          description: 'The start date on which the enrollment becomes active (inclusive). Format: YYYY-MM-DD
-            (according to RFC3339).'
+          description: 'Begindatum van de inschrijving (inclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2022-08-01'
           x-vullingsregel: De begindatum van de inschrijving kan afwijken van de startdatum van de schoolperiode.
         endDate:
           type: string
-          description: 'The end date on which the enrollment becomes inactive (exclusive). Format: YYYY-MM-DD
-            (according to RFC3339).'
+          description: 'Einddatum van de inschrijving (exclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2024-08-31'
           x-voorbeeld: '2023-07-31'
@@ -246,14 +225,10 @@ components:
             de schoolperiode.
         status:
           type: string
-          description: 'The status field gives an indication to Consumers about the status of an object.
+          description: |-
+            Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering `tobedeleted` desgewenst verwijderen.
 
-            Consumers can delete objects that are flagged `tobedeleted`  as such if they wish.
-
-
-            The status attribute is based on the [Base Class from OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
-
-            '
+            Het statusattribuut is gebaseerd op de [Base Class uit OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
           enum:
           - active
           - tobedeleted
@@ -261,14 +236,14 @@ components:
             kan worden.
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals
+            gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in
+            ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -298,7 +273,8 @@ components:
           - subject
     Assignment:
       title: Assignment
-      description: The Assignment object for an employee to a Group or Student for a SchoolPeriod.
+      description: Het object Assignment (Toewijzing) van een onderwijsmedewerker aan een groep of onderwijsdeelnemer
+        binnen een schoolperiode.
       type: object
       x-tags:
       - Assignment
@@ -307,65 +283,56 @@ components:
       properties:
         assignmentId:
           type: string
-          description: 'A unique identifier for this Assignment object.
-
-            This is the identifier that Consumers will refer to when making API calls, or when needing
-            to identify an object.
-
-            '
+          description: |-
+            Een unieke identifier voor het object.
+            Dit is de identifier waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.
           example: 1ad4d41c-921a-4767-adc0-12bbf912f9dd
         employee:
           $ref: '#/components/schemas/UserReference'
-          description: The Employee to which this assignment object belongs.
+          description: Een referentie naar een onderwijsmedewerker.
         assignmentType:
           type: string
-          description: 'The type of assignment, being one of:
-
-            - class-teacher: an assignment to a class.
-
-            - teacher: an assignment to a lesson group for a subject.
-
-            - coach: an assignment to an individual student.
-
-            '
+          description: |-
+            Het type toewijzing, een van:
+            - class-teacher: een toewijzing aan een klas.
+            - teacher: een toewijzing aan een lesgroep voor een vak.
+            - coach: een toewijzing aan een individuele onderwijsdeelnemer.
           enum:
           - class-teacher
           - teacher
           - coach
         group:
           type: string
-          description: A reference to the groupId of the Group in case this assignment is of the assignmentType
-            `class-teacher` or `teacher`  and the student is assigned to a Group for a single subject  .
+          description: Verwijzing naar het groupId van de groep waaraan de onderwijsmedewerker is toegewezen. Verplicht
+            bij assignmentType `class-teacher` (een klas) en `teacher` (een lesgroep voor een vak).
           x-vullingsregel: Verwijzing naar groupId. Verplicht indien het assignmentType class-teacher
             of teacher betreft.
         subject:
           type: string
-          description: A reference to the subjectOfferingId of the SubjectOffering in case this assignment
-            is of the assignmentType `teacher`.
+          description: Een referentie naar de subjectOfferingId van het AangebodenVak (SubjectOffering) dat wordt
+            onderwezen, als deze toewijzing van assignmentType `teacher` is.
           x-vullingsregel: Verwijzing naar subjectOfferingId. Dit is een verplicht veld indien het assignmentType
             teacher betreft én de onderwijsmedewerker voor een enkel AangebodenVak toegewezen is aan de
             groep.
         student:
           $ref: '#/components/schemas/UserReference'
-          description: A reference to a Student in case this assignment is of the assignmentType `coach`.
+          description: Een referentie naar een onderwijsdeelnemer aan wie de onderwijsmedewerker is toegewezen,
+            als deze toewijzing van assignmentType `coach` is.
           x-vullingsregel: Verplicht indien het assignmentType coach betreft.
         schoolPeriod:
           type: string
-          description: A reference to the schoolPeriodId of the SchoolPeriod where this assignment is
-            part of.
+          description: Een referentie naar het SchoolPeriod-object (schoolPeriodId) waarbinnen de toewijzing valt.
           x-vullingsregel: Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.
         beginDate:
           type: string
-          description: 'The start date on which the assignment becomes active (inclusive). Format: YYYY-MM-DD
-            (according to RFC3339).'
+          description: 'Begindatum van de toewijzing (inclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2022-08-01'
           x-vullingsregel: De begindatum van de toewijzing kan afwijken van de startdatum van de schoolperiode.
         endDate:
           type: string
-          description: 'The end date on which the assignment becomes inactive (exclusive). Format: YYYY-MM-DD
-            (according to RFC3339).'
+          description: 'Einddatum van de toewijzing (exclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2024-08-31'
           x-voorbeeld: '2023-07-31'
@@ -373,14 +340,10 @@ components:
             de schoolperiode.
         status:
           type: string
-          description: 'The status field gives an indication to Consumers about the status of an object.
+          description: |-
+            Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering `tobedeleted` desgewenst verwijderen.
 
-            Consumers can delete objects that are flagged `tobedeleted`  as such if they wish.
-
-
-            The status attribute is based on the [Base Class from OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
-
-            '
+            Het statusattribuut is gebaseerd op de [Base Class uit OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
           enum:
           - active
           - tobedeleted
@@ -388,14 +351,14 @@ components:
             kan worden.
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals
+            gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in
+            ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -426,8 +389,8 @@ components:
           - student
     Group:
       title: Group
-      description: The Group object in which Students follow their education and Employees are assigned
-        to within a SchoolPeriod.
+      description: Het object Group waarin onderwijsdeelnemers hun onderwijs volgen en waaraan onderwijsmedewerkers
+        binnen een schoolperiode zijn toegewezen.
       type: object
       x-tags:
       - Group
@@ -438,34 +401,27 @@ components:
       properties:
         groupId:
           type: string
-          description: 'A unique identifier for this Group object.
-
-            This is the GUID that Consumers will refer to when making API calls, or when needing to identify
-            an object.
-
-            '
-          format: string
+          description: |-
+            Een unieke identifier voor het object.
+            Dit is de GUID waarnaar afnemers verwijzen bij API-aanroepen of wanneer zij een object moeten identificeren.
           example: 3EFDC9BE-9127-4008-8809-8A24165315AF
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         groupName:
           type: string
-          description: The name of this Group.
+          description: Naam van de groep.
           x-voorbeeld: A4bBiol
         groupType:
           type: string
-          description: 'The type of group, being one of:
-
-            - class: a `stamgroep` where students are rostered into for their StudyOffering(s)
-
-            - lesson-group: a `lesgroep` where students are rostered into to follow a SubjectOffering.
-
-            '
+          description: |-
+            Het type groep, een van:
+            - class: een `stamgroep` waarin onderwijsdeelnemers zijn ingedeeld voor hun AangebodenOpleiding(en)
+            - lesson-group: een `lesgroep` waarin onderwijsdeelnemers zijn ingedeeld om een AangebodenVak te volgen.
           enum:
           - class
           - lesson-group
         students:
           type: array
-          description: The Students which are member of this group.
+          description: Referentie naar de onderwijsdeelnemers die lid zijn van de stamgroep of de lesgroep.
           items:
             $ref: '#/components/schemas/UserReference'
           x-vullingsregel: 'Onderwijsdeelnemers worden aan het Group object toegevoegd conform de volgende
@@ -476,42 +432,36 @@ components:
             vooral handig om de groepen voor het volgende schooljaar uit te wisselen).'
         assignments:
           type: array
-          description: The Assignments of Employees that are assigned to this group.
+          description: De toewijzingen (Assignment) van onderwijsmedewerkers aan deze groep.
           items:
             type: string
-            description: A reference to the assignmentId of the Assignment for this group.
+            description: Een referentie naar de assignmentId van een toewijzing (Assignment) waarin een onderwijsmedewerker
+              aan deze groep is toegewezen.
           x-vullingsregel: Verwijzing naar assignmentId.
         schoolPeriod:
           type: string
-          description: A reference to the schoolPeriodId of the SchoolPeriod where this group is part
-            of.
+          description: Een referentie naar het SchoolPeriod-object (schoolPeriodId) waarbinnen de groep valt.
           x-vullingsregel: Verwijzing naar schoolPeriodId. Waarde mag niet gewijzigd worden.
         beginDate:
           type: string
-          description: 'The start date on which the group becomes active (inclusive). Format: YYYY-MM-DD
-            (according to RFC3339).'
+          description: 'Begindatum van de groep (inclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2022-07-31'
           x-voorbeeld: '2022-08-01'
           x-vullingsregel: De begindatum van de groep kan afwijken van de startdatum van de schoolperiode.
         endDate:
           type: string
-          description: 'The end date on which the group becomes inactive (exclusive). Format: YYYY-MM-DD
-            (according to RFC3339).'
+          description: 'Einddatum van de groep (exclusief). Formaat: JJJJ-MM-DD (volgens [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6)).'
           format: date
           example: '2024-08-31'
           x-voorbeeld: '2023-07-31'
           x-vullingsregel: De einddatum is een verplicht veld indien de groep eerder afloopt dan de schoolperiode.
         status:
           type: string
-          description: 'The status field gives an indication to Consumers about the status of an object.
+          description: |-
+            Het statusveld geeft afnemers een indicatie van de status van het object. Afnemers kunnen objecten met de markering `tobedeleted` desgewenst verwijderen.
 
-            Consumers can delete objects that are flagged `tobedeleted`  as such if they wish.
-
-
-            The status attribute is based on the [Base Class from OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
-
-            '
+            Het statusattribuut is gebaseerd op de [Base Class uit OneRoster](https://www.imsglobal.org/sites/default/files/spec/oneroster/v1p2/rostering-informationmodel/OneRosterv1p2RosteringService_InfoModelv1p0.html#Data_Base).
           enum:
           - active
           - tobedeleted
@@ -519,14 +469,14 @@ components:
             kan worden.
         dateCreated:
           type: string
-          description: 'Indicates the date and time the object was first created. Format: According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object is aangemaakt. Formaat: volgens OpenAPI in ZULU-tijd, zoals
+            gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2017-07-21T17:32:28Z'
         dateLastModified:
           type: string
-          description: 'Indicates the date and time the object was last modified. Format:  According to
-            openapi in ZULU time as specified in RFC 3339, section 5.6.'
+          description: 'Datum en tijd waarop het object voor het laatst is gewijzigd. Formaat: volgens OpenAPI in
+            ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).'
           format: date-time
           example: '2022-08-11T15:31:12Z'
       required:
@@ -546,25 +496,17 @@ components:
       properties:
         userMasterIdentifier:
           type: string
-          description: 'The primary identifier for a User.
-
-            For Students the ECK iD is used.
-
-            For Employees this value is empty. There is no primary identifier for Employees.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            De primaire identifier van een gebruiker.
+            Voor onderwijsdeelnemers wordt het ECK iD gebruikt.
+            Voor onderwijsmedewerkers is deze waarde leeg: er is geen primaire identifier voor onderwijsmedewerkers.
+            (userMasterIdentifier of userIds is verplicht)
         userIds:
           type: array
-          description: 'A secondary identifier for a User. This value is used whenever the primary identifier
-            is not available.
-
-            For Employees this value is mandatory.
-
-            (either userMasterIdentifier or userIds is required)
-
-            '
+          description: |-
+            Een secundaire identifier van een gebruiker. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            Voor onderwijsmedewerkers is deze waarde verplicht.
+            (userMasterIdentifier of userIds is verplicht)
           items:
             type: object
             properties:
@@ -591,26 +533,20 @@ components:
         - userIds
     SchoolReference:
       title: SchoolReference
-      description: A reference to a School organisation.
+      description: Referentie naar een onderwijsorganisatie (school).
       type: object
       properties:
         organisationMasterIdentifier:
           type: string
-          description: 'The primary identifier for a School. For Schools the `OnderwijsaanbiederId` is
-            used.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            De primaire identifier van een school. Voor scholen wordt de `OnderwijsaanbiederId` gebruikt.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           example: 104A158
         organisationIds:
           type: array
-          description: 'A secondary identifier for the School. This value is used whenever the primary
-            identifier is not available.
-
-            (exactly one of organisationMasterIdentifier or organisationIds must be present)
-
-            '
+          description: |-
+            Een secundaire identifier van de school. Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            (minstens één van organisationMasterIdentifier of organisationIds moet aanwezig zijn)
           items:
             type: object
             properties:
@@ -628,43 +564,34 @@ components:
             - organisationId
             - organisationIdType
       if:
-        required:
-        - organisationMasterIdentifier
-      then:
         not:
-          required: &id001
-          - organisationIds
-      else:
-        required: *id001
+          required:
+          - organisationMasterIdentifier
+      then:
+        required:
+        - organisationIds
     LocationReference:
       title: LocationReference
-      description: A reference to a Location of a School.
+      description: Referentie naar een locatie van een school.
       type: object
       x-toelichting: Een referentie naar een locatie bevat de primaire identifier (eerste voorkeur) en
         indien deze niet beschikbaar is door een uitzonderingssituatie een secundaire identifier.
       properties:
         locationMasterIdentifier:
           type: string
-          description: 'The primary identifier for a Location. For Locations the `Onderwijslocatie` aka
-            `OL_CODE` is used.
-
-            (either locationMasterIdentifier or locationIds is required)
-
-            '
+          description: |-
+            De primaire identifier voor een locatie. Voor locaties wordt de `Onderwijslocatie` (`OL_CODE`) gebruikt.
+            (locationMasterIdentifier of locationIds is verplicht)
           example: 112X995
           x-vullingsregel: De werkingsregel is dat de primaire identifier wordt gehanteerd in de berichten.
             De primaire identifier voor locatie is de onderwijslocatie (OL_CODE). In geval van een uitzonderingssituatie
             kan gebruik gemaakt worden van een secundaire identifier.
         locationIds:
           type: array
-          description: 'A secondary identifier for the Location. For Locations the `Vestigingserkenning`
-            aka `VE_CODE` is used.
-
-            This value is used whenever the primary identifier is not available.
-
-            (either locationMasterIdentifier or locationIds is required)
-
-            '
+          description: |-
+            Een secundaire identifier voor de locatie. Voor locaties wordt de `Vestigingserkenning` (`VE_CODE`) gebruikt.
+            Deze wordt gebruikt als de primaire identifier niet beschikbaar is.
+            (locationMasterIdentifier of locationIds is verplicht)
           items:
             type: object
             properties:
@@ -683,7 +610,7 @@ components:
             vestigingserkenning (VE_CODE).
         name:
           type: string
-          description: A name for the Location.
+          description: Naam behorende bij de locatie.
       required:
       - name
       if:
@@ -695,34 +622,17 @@ components:
         - locationIds
     StatusResponse:
       title: StatusResponse
-      description: Functional status code and status message.
+      description: Functionele statuscode en statusmelding.
       type: object
       properties:
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nAssociation API (20xx):\n  * `2001` - School unknown: De identifier\
-            \ van de onderwijsorganisatie is onbekend.\n  * `2002` - SubjectOffering unknown: De identifier\
-            \ van het SchoolVak is onbekend.\n  * `2003` - StudyOffering unknown: De aangeboden opleiding\
-            \ is onbekend.\n  * `2004` - Student unknown: De identifier van de onderwijsdeelnemer is onbekend.\n\
-            \  * `2005` - Employee unknown: De identifier van de onderwijsmedewerker is onbekend.\n  *\
-            \ `2006` - Assignment unknown: De identifier van de toewijzing is onbekend.\n  * `2007` -\
-            \ Group unknown: De identifier van de groep is onbekend.\n  * `2008` - SchoolPeriod unknown:\
-            \ De identifier van de schoolperiode is onbekend.\n  * `2009` - Enrollment unknown: De identifier\
-            \ van de inschrijving is onbekend.\n"
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving
+            van deze API.'
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
       required:
       - status
   securitySchemes:
@@ -736,39 +646,39 @@ components:
             eduv.association: a scope that gives access to all objects from the Association API.
   responses:
     BadRequest:
-      description: Bad Request - schema validation failed, unsupported schemaVersion, or unknown school
-        (status 0011 / 0012 / 0023).
+      description: 'Bad Request: schemavalidatie mislukt, schemaVersion niet ondersteund of school onbekend
+        (status 0011 / 0012 / 0023).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Unauthorized:
-      description: Unauthorized - the supplier is not authorised for the requested scope (status 0021).
+      description: 'Unauthorized: de leverancier is niet geautoriseerd voor de gevraagde scope (status 0021).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Forbidden:
-      description: Forbidden - the information object is classification IV and the gegevensdienst has
-        not been activated (status 0022).
+      description: 'Forbidden: het informatieobject heeft classificatie IV en de gegevensdienst is niet geactiveerd
+        (status 0022).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     NotFound:
-      description: Not Found - the endpoint URL is not known.
+      description: 'Not Found: de endpoint-URL is niet bekend.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     MethodNotAllowed:
-      description: Method Not Allowed - the request method is not permitted for this endpoint.
+      description: 'Method Not Allowed: de requestmethode is niet toegestaan voor dit endpoint.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     ServerError:
-      description: Internal Server Error - general server-side error.
+      description: 'Internal Server Error: algemene fout aan de serverkant.'
       content:
         application/json:
           schema:
@@ -781,18 +691,15 @@ paths:
       name: id
       in: path
       required: true
-      description: Reference to the schoolPeriodId of the SchoolPeriod object.
+      description: Verwijzing naar de schoolPeriodId van het SchoolPeriod-object.
     - schema:
         type: string
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -800,12 +707,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -820,24 +724,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     get:
@@ -850,7 +745,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-school-period
-      description: Request a SchoolPeriod object based on its schoolPeriodId.
+      description: Vraagt het SchoolPeriod-object op aan de hand van de schoolPeriodId.
       responses:
         '200':
           description: OK
@@ -876,12 +771,9 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -889,12 +781,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -909,24 +798,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -934,34 +814,16 @@ paths:
       name: filterByOrgId
       in: query
       required: false
-      description: 'Controls whether the response is filtered to only include SchoolPeriods belonging
-        to the
-
-        specific organisation identified by `orgId` and `orgIdType`, or whether all SchoolPeriods
-
-        of the associated Onderwijsaanbieder are returned.
-
-        - `true`: Only SchoolPeriods belonging to the specified secondary identifier are returned.
-
-        - `false`: All SchoolPeriods of the associated Onderwijsaanbieder are returned (to the extent
-        authorisations have been configured).
-
-        When omitted, a sector-specific default applies:
-
-        - **PO (primary education):** defaults to `true` – response is filtered to the specified identifier.
-
-        - **VO (secondary education):** defaults to `false` – response covers the full Onderwijsaanbieder
-        scope.
-
-        This parameter is only relevant in combination with `orgId` and `orgIdType`.
-
-        When `orgMasterId` is used, this parameter must be absent or `false`.
-
-        It is the responsibility of the consuming party to verify whether the Source supports
-
-        filtering via this parameter before using it.
-
-        '
+      description: |-
+        Bepaalt of de response alleen de SchoolPeriod-objecten bevat die horen bij de specifieke organisatie die met `orgId` en `orgIdType` is aangeduid, of alle SchoolPeriod-objecten van de bijbehorende Onderwijsaanbieder.
+        - `true`: alleen SchoolPeriod-objecten die horen bij de opgegeven secundaire identifier worden teruggegeven.
+        - `false`: alle SchoolPeriod-objecten van de bijbehorende Onderwijsaanbieder worden teruggegeven (voor zover de autorisaties zijn ingericht).
+        Als de parameter ontbreekt, geldt een standaardwaarde per sector:
+        - **PO (primair onderwijs):** standaard `true`: de response wordt gefilterd op de opgegeven identifier.
+        - **VO (voortgezet onderwijs):** standaard `false`: de response omvat de volledige Onderwijsaanbieder.
+        Deze parameter is alleen relevant in combinatie met `orgId` en `orgIdType`.
+        Als `orgMasterId` wordt gebruikt, moet deze parameter ontbreken of `false` zijn.
+        De afnemende partij is ervoor verantwoordelijk na te gaan of de bron filteren via deze parameter ondersteunt, voordat zij die gebruikt.
     get:
       x-eduv-error-codes:
       - '2001'
@@ -971,7 +833,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-school-periods-for-school
-      description: Request SchoolPeriod objects for a specified School.
+      description: Vraagt de SchoolPeriod-objecten van een opgegeven school op.
       responses:
         '200':
           description: OK
@@ -999,18 +861,15 @@ paths:
       name: id
       in: path
       required: true
-      description: Reference to the enrollmentId of the Enrollment object.
+      description: Verwijzing naar de enrollmentId van het Enrollment-object.
     - schema:
         type: string
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1018,12 +877,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1038,24 +894,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     get:
@@ -1068,7 +915,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-enrollment
-      description: Request Enrollment object based on its enrollmentId.
+      description: Vraagt het Enrollment-object op aan de hand van de enrollmentId.
       responses:
         '200':
           description: OK
@@ -1094,12 +941,9 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1107,12 +951,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1127,24 +968,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1152,34 +984,16 @@ paths:
       name: filterByOrgId
       in: query
       required: false
-      description: 'Controls whether the response is filtered to only include Enrollments belonging to
-        the
-
-        specific organisation identified by `orgId` and `orgIdType`, or whether all Enrollments
-
-        of the associated Onderwijsaanbieder are returned.
-
-        - `true`: Only Enrollments belonging to the specified secondary identifier are returned.
-
-        - `false`: All Enrollments of the associated Onderwijsaanbieder are returned (to the extent authorisations
-        have been configured).
-
-        When omitted, a sector-specific default applies:
-
-        - **PO (primary education):** defaults to `true` – response is filtered to the specified identifier.
-
-        - **VO (secondary education):** defaults to `false` – response covers the full Onderwijsaanbieder
-        scope.
-
-        This parameter is only relevant in combination with `orgId` and `orgIdType`.
-
-        When `orgMasterId` is used, this parameter must be absent or `false`.
-
-        It is the responsibility of the consuming party to verify whether the Source supports
-
-        filtering via this parameter before using it.
-
-        '
+      description: |-
+        Bepaalt of de response alleen de Enrollment-objecten bevat die horen bij de specifieke organisatie die met `orgId` en `orgIdType` is aangeduid, of alle Enrollment-objecten van de bijbehorende Onderwijsaanbieder.
+        - `true`: alleen Enrollment-objecten die horen bij de opgegeven secundaire identifier worden teruggegeven.
+        - `false`: alle Enrollment-objecten van de bijbehorende Onderwijsaanbieder worden teruggegeven (voor zover de autorisaties zijn ingericht).
+        Als de parameter ontbreekt, geldt een standaardwaarde per sector:
+        - **PO (primair onderwijs):** standaard `true`: de response wordt gefilterd op de opgegeven identifier.
+        - **VO (voortgezet onderwijs):** standaard `false`: de response omvat de volledige Onderwijsaanbieder.
+        Deze parameter is alleen relevant in combinatie met `orgId` en `orgIdType`.
+        Als `orgMasterId` wordt gebruikt, moet deze parameter ontbreken of `false` zijn.
+        De afnemende partij is ervoor verantwoordelijk na te gaan of de bron filteren via deze parameter ondersteunt, voordat zij die gebruikt.
     - schema:
         type: string
         enum:
@@ -1188,28 +1002,28 @@ paths:
       name: enrollmentType
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects for a specified enrollmentType.
+      description: Optioneel filter om alle Enrollment-objecten met een opgegeven enrollmentType op te vragen.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects within a specified SchoolPeriod and
-        its corresponding schoolPeriodId.
+      description: Optioneel filter om alle Enrollment-objecten binnen een opgegeven schoolperiode (SchoolPeriod,
+        via schoolPeriodId) op te vragen.
     - schema:
         type: string
       name: studyOfferingId
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects into a StudyOffering and its corresponding
-        studyOfferingId.
+      description: Optioneel filter om alle Enrollment-objecten voor een opgegeven StudyOffering (via studyOfferingId)
+        op te vragen.
     - schema:
         type: string
       name: subjectOfferingId
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects into a SubjectOffering and its corresponding
-        subjectOfferingId.
+      description: Optioneel filter om alle Enrollment-objecten voor een opgegeven SubjectOffering (via subjectOfferingId)
+        op te vragen.
     get:
       x-eduv-error-codes:
       - '2001'
@@ -1222,7 +1036,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-enrollments-for-school
-      description: Request Enrollment objects for a specified School.
+      description: Vraagt de Enrollment-objecten van een opgegeven school op.
       responses:
         '200':
           description: OK
@@ -1253,28 +1067,28 @@ paths:
       name: enrollmentType
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects for a specified enrollmentType.
+      description: Optioneel filter om alle Enrollment-objecten met een opgegeven enrollmentType op te vragen.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects within a specified SchoolPeriod and
-        its corresponding schoolPeriodId.
+      description: Optioneel filter om alle Enrollment-objecten binnen een opgegeven schoolperiode (SchoolPeriod,
+        via schoolPeriodId) op te vragen.
     - schema:
         type: string
       name: studyOfferingId
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects into a StudyOffering and its corresponding
-        studyOfferingId.
+      description: Optioneel filter om alle Enrollment-objecten voor een opgegeven StudyOffering (via studyOfferingId)
+        op te vragen.
     - schema:
         type: string
       name: subjectOfferingId
       in: query
       required: false
-      description: Optional filter to request all Enrollment objects into a SubjectOffering and its corresponding
-        subjectOfferingId.
+      description: Optioneel filter om alle Enrollment-objecten voor een opgegeven SubjectOffering (via subjectOfferingId)
+        op te vragen.
     post:
       x-eduv-error-codes:
       - '2001'
@@ -1288,7 +1102,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-enrollments-for-student-at-school
-      description: Request Enrollment objects for a specified Student at a School.
+      description: Vraagt de Enrollment-objecten van een opgegeven onderwijsdeelnemer op een school op.
       requestBody:
         content:
           application/json:
@@ -1329,18 +1143,15 @@ paths:
       name: id
       in: path
       required: true
-      description: Reference to the assignmentId of the Assignment object.
+      description: Verwijzing naar de assignmentId van het Assignment-object.
     - schema:
         type: string
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1348,12 +1159,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1368,24 +1176,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     get:
@@ -1398,7 +1197,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-assignment
-      description: Request Assignment object based on its assignmentId.
+      description: Vraagt het Assignment-object op aan de hand van de assignmentId.
       responses:
         '200':
           description: OK
@@ -1424,12 +1223,9 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1437,12 +1233,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1457,24 +1250,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1482,34 +1266,16 @@ paths:
       name: filterByOrgId
       in: query
       required: false
-      description: 'Controls whether the response is filtered to only include Assignments belonging to
-        the
-
-        specific organisation identified by `orgId` and `orgIdType`, or whether all Assignments
-
-        of the associated Onderwijsaanbieder are returned.
-
-        - `true`: Only Assignments belonging to the specified secondary identifier are returned.
-
-        - `false`: All Assignments of the associated Onderwijsaanbieder are returned (to the extent authorisations
-        have been configured).
-
-        When omitted, a sector-specific default applies:
-
-        - **PO (primary education):** defaults to `true` – response is filtered to the specified identifier.
-
-        - **VO (secondary education):** defaults to `false` – response covers the full Onderwijsaanbieder
-        scope.
-
-        This parameter is only relevant in combination with `orgId` and `orgIdType`.
-
-        When `orgMasterId` is used, this parameter must be absent or `false`.
-
-        It is the responsibility of the consuming party to verify whether the Source supports
-
-        filtering via this parameter before using it.
-
-        '
+      description: |-
+        Bepaalt of de response alleen de Assignment-objecten bevat die horen bij de specifieke organisatie die met `orgId` en `orgIdType` is aangeduid, of alle Assignment-objecten van de bijbehorende Onderwijsaanbieder.
+        - `true`: alleen Assignment-objecten die horen bij de opgegeven secundaire identifier worden teruggegeven.
+        - `false`: alle Assignment-objecten van de bijbehorende Onderwijsaanbieder worden teruggegeven (voor zover de autorisaties zijn ingericht).
+        Als de parameter ontbreekt, geldt een standaardwaarde per sector:
+        - **PO (primair onderwijs):** standaard `true`: de response wordt gefilterd op de opgegeven identifier.
+        - **VO (voortgezet onderwijs):** standaard `false`: de response omvat de volledige Onderwijsaanbieder.
+        Deze parameter is alleen relevant in combinatie met `orgId` en `orgIdType`.
+        Als `orgMasterId` wordt gebruikt, moet deze parameter ontbreken of `false` zijn.
+        De afnemende partij is ervoor verantwoordelijk na te gaan of de bron filteren via deze parameter ondersteunt, voordat zij die gebruikt.
     - schema:
         type: string
         enum:
@@ -1519,14 +1285,14 @@ paths:
       name: assignmentType
       in: query
       required: false
-      description: Optional filter to request all Assignment objects for a specified assignmentType.
+      description: Optioneel filter om alle Assignment-objecten met een opgegeven assignmentType op te vragen.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Assignment objects within a specified SchoolPeriod and
-        its corresponding schoolPeriodId.
+      description: Optioneel filter om alle Assignment-objecten binnen een opgegeven schoolperiode (SchoolPeriod,
+        via schoolPeriodId) op te vragen.
     get:
       x-eduv-error-codes:
       - '2001'
@@ -1537,7 +1303,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-assignments-for-school
-      description: Request Assignment objects for a specified School.
+      description: Vraagt de Assignment-objecten van een opgegeven school op.
       responses:
         '200':
           description: OK
@@ -1569,14 +1335,14 @@ paths:
       name: assignmentType
       in: query
       required: false
-      description: Optional filter to request all Assignment objects for a specified assignmentType.
+      description: Optioneel filter om alle Assignment-objecten met een opgegeven assignmentType op te vragen.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Assignment objects within a specified SchoolPeriod and
-        its corresponding schoolPeriodId.
+      description: Optioneel filter om alle Assignment-objecten binnen een opgegeven schoolperiode (SchoolPeriod,
+        via schoolPeriodId) op te vragen.
     post:
       x-eduv-error-codes:
       - '2001'
@@ -1588,7 +1354,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-assignments-for-employee-at-school
-      description: Request Assignment objects for a specified Employee at a School.
+      description: Vraagt de Assignment-objecten van een opgegeven onderwijsmedewerker op een school op.
       requestBody:
         content:
           application/json:
@@ -1629,18 +1395,15 @@ paths:
       name: id
       in: path
       required: true
-      description: Reference to the groupId of the Group object.
+      description: Verwijzing naar de groupId van het Group-object.
     - schema:
         type: string
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1648,12 +1411,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1668,24 +1428,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     get:
@@ -1698,7 +1449,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-group
-      description: Request Group object based on its groupId.
+      description: Vraagt het Group-object op aan de hand van de groupId.
       responses:
         '200':
           description: OK
@@ -1724,12 +1475,9 @@ paths:
       name: orgMasterId
       in: query
       required: false
-      description: 'The organisationMasterIdentifier of the school.
-
-        This parameter is used when the primary identifier for a school (being the `OnderwijsaanbiederId`)
-        is available.
-
-        '
+      description: |-
+        De organisationMasterIdentifier van de school.
+        Deze parameter wordt gebruikt als de primaire identifier van een school (de `OnderwijsaanbiederId`) beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1737,12 +1485,9 @@ paths:
       name: orgId
       in: query
       required: false
-      description: 'The organisationIdentifier (secondary identifier) of the school.
-
-        This parameter is used in combination with the orgIdType when the organisationMasterIdentifier
-        is not available.
-
-        '
+      description: |-
+        De organisationIdentifier (secundaire identifier) van de school.
+        Deze parameter wordt samen met orgIdType gebruikt als de organisationMasterIdentifier niet beschikbaar is.
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1757,24 +1502,15 @@ paths:
       name: orgIdType
       in: query
       required: false
-      description: 'The type of the organisationIdentifier.
-
-        This parameter is used in combination with the orgId when the organisationMasterIdentifier is
-        not available.
-
-        The following values are supported:
-
+      description: |-
+        Het type van de organisationIdentifier.
+        Deze parameter wordt samen met orgId gebruikt als de organisationMasterIdentifier niet beschikbaar is.
+        De volgende waarden worden ondersteund:
         - `OIE_CODE`: OnderwijsInstellingserkenningcode
-
-        - `BP_ID`: Basispoort-generated identifier for the school
-
-        - `DD_ID`: DigiDeliveryId generated by the Central Registration of Edu-iX
-
-        - `AS_ID`: LAS-generated identifier (LAS-Key) for the school
-
-        - `V_ID`: VestigingsId – BRIN6-format identifier, including dummy locations
-
-        '
+        - `BP_ID`: door Basispoort gegenereerde identifier van de school
+        - `DD_ID`: DigiDeliveryId, gegenereerd door de Centrale Registratie van Edu-iX
+        - `AS_ID`: door het LAS gegenereerde identifier (LAS-sleutel) van de school
+        - `V_ID`: VestigingsId, identifier in BRIN6-formaat, inclusief dummylocaties
       x-vullingsregel: Gebruik óf orgMasterId, óf de combinatie orgId + orgIdType, nooit beide in hetzelfde
         request (zie "Organisatie-identiteiten en filtergedrag").
     - schema:
@@ -1782,33 +1518,16 @@ paths:
       name: filterByOrgId
       in: query
       required: false
-      description: 'Controls whether the response is filtered to only include Groups belonging to the
-
-        specific organisation identified by `orgId` and `orgIdType`, or whether all Groups
-
-        of the associated Onderwijsaanbieder are returned.
-
-        - `true`: Only Groups belonging to the specified secondary identifier are returned.
-
-        - `false`: All Groups of the associated Onderwijsaanbieder are returned (to the extent authorisations
-        have been configured).
-
-        When omitted, a sector-specific default applies:
-
-        - **PO (primary education):** defaults to `true` – response is filtered to the specified identifier.
-
-        - **VO (secondary education):** defaults to `false` – response covers the full Onderwijsaanbieder
-        scope.
-
-        This parameter is only relevant in combination with `orgId` and `orgIdType`.
-
-        When `orgMasterId` is used, this parameter must be absent or `false`.
-
-        It is the responsibility of the consuming party to verify whether the Source supports
-
-        filtering via this parameter before using it.
-
-        '
+      description: |-
+        Bepaalt of de response alleen de Group-objecten bevat die horen bij de specifieke organisatie die met `orgId` en `orgIdType` is aangeduid, of alle Group-objecten van de bijbehorende Onderwijsaanbieder.
+        - `true`: alleen Group-objecten die horen bij de opgegeven secundaire identifier worden teruggegeven.
+        - `false`: alle Group-objecten van de bijbehorende Onderwijsaanbieder worden teruggegeven (voor zover de autorisaties zijn ingericht).
+        Als de parameter ontbreekt, geldt een standaardwaarde per sector:
+        - **PO (primair onderwijs):** standaard `true`: de response wordt gefilterd op de opgegeven identifier.
+        - **VO (voortgezet onderwijs):** standaard `false`: de response omvat de volledige Onderwijsaanbieder.
+        Deze parameter is alleen relevant in combinatie met `orgId` en `orgIdType`.
+        Als `orgMasterId` wordt gebruikt, moet deze parameter ontbreken of `false` zijn.
+        De afnemende partij is ervoor verantwoordelijk na te gaan of de bron filteren via deze parameter ondersteunt, voordat zij die gebruikt.
     - schema:
         type: string
         enum:
@@ -1817,28 +1536,28 @@ paths:
       name: groupType
       in: query
       required: false
-      description: Optional filter to request all Group objects for a specified groupType.
+      description: Optioneel filter om alle Group-objecten met een opgegeven groupType op te vragen.
     - schema:
         type: string
       name: schoolPeriodId
       in: query
       required: false
-      description: Optional filter to request all Group objects within a specified SchoolPeriod and its
-        corresponding schoolPeriodId.
+      description: Optioneel filter om alle Group-objecten binnen een opgegeven schoolperiode (SchoolPeriod,
+        via schoolPeriodId) op te vragen.
     - schema:
         type: string
       name: studyOfferingId
       in: query
       required: false
-      description: Optional filter to request all Group objects for a StudyOffering and its corresponding
-        studyOfferingId.
+      description: Optioneel filter om alle Group-objecten voor een opgegeven StudyOffering (via studyOfferingId)
+        op te vragen.
     - schema:
         type: string
       name: subjectOfferingId
       in: query
       required: false
-      description: Optional filter to request all Group objects for a SubjectOffering and its corresponding
-        subjectOfferingId.
+      description: Optioneel filter om alle Group-objecten voor een opgegeven SubjectOffering (via subjectOfferingId)
+        op te vragen.
     get:
       x-eduv-error-codes:
       - '2001'
@@ -1851,7 +1570,7 @@ paths:
       tags:
       - Administratiesysteem onderwijsdeelnemer
       operationId: get-groups-for-school
-      description: Request Group objects for a specified School.
+      description: Vraagt de Group-objecten van een opgegeven school op.
       responses:
         '200':
           description: OK
