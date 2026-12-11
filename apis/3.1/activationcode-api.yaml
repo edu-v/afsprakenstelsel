@@ -1,18 +1,30 @@
 openapi: 3.1.1
 info:
   title: ActivationCode API
-  version: 0.10.0-rc.1
-  description: 'The ActivationCode API is implemented by the reference components `Bestelomgeving leermiddelen`
-    and `Licentieregistratie`.
+  version: 0.10.0-rc.2
+  description: |
+    De ActivationCode API wordt geïmplementeerd door de referentiecomponenten `Bestelomgeving leermiddelen` en `Licentieregistratie`.
 
+    De `Bestelomgeving leermiddelen` kan bij de `Licentieregistratie` een activatiecode aanvragen of intrekken.
 
-    The `Bestelomgeving leermiddelen` is able to request or revoke an activation code from the `Licentieregistratie`.
+    Verzoeken worden via asynchrone transacties verstuurd en ontvangen. De `Licentieregistratie` moet daarom endpoints implementeren om verzoeken te ontvangen. Daarnaast moet de `Bestelomgeving leermiddelen` bevestigingsendpoints implementeren om van de `Licentieregistratie` bevestigingen te ontvangen dat verzoeken zijn verwerkt.
 
+    **Statuscodes ActivationCode API (50xx)**
 
-    Requests are send and received via asynchronous transactions. Therefore the `Licentieregistratie`
-    need to implement endpoints to receive requests. Moreover the `Bestelomgeving leermiddelen` needs
-    to implement confirmation endpoints to receive confirmations from the `Licentieregistratie` that requests
-    have been processed.'
+      * `5001` - requestReferenceId unknown: requestReferenceId onbekend
+      * `5002` - requestReferenceId already used: requestReferenceId is al eerder gebruikt.
+      * `5003` - responseReferenceId unknown: responseReferenceId onbekend
+      * `5004` - responseReferenceId already used: responseReferenceId is al eerder gebruikt.
+      * `5011` - activationCode unknown: Activatiecode is onbekend
+      * `5021` - productId missing: Specificatie van Product ontbreekt
+      * `5022` - productId unknown: Gespecificeerd Product onbekend bij Ontvanger
+      * `5023` - Product not yet for sale: Gespecificeerd Product is nog niet in de verkoop
+      * `5024` - Product not available: Gespecificeerd Product is niet beschikbaar.
+      * `5025` - Product no longer for sale: Gespecificeerd Product is niet langer in de verkoop
+      * `5026` - Product does not support activation codes: Gespecificeerd Product kan niet worden verkocht middels een activatiecode.
+      * `5041` - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie
+      * `5042` - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.
+      * `5051` - License registered on activationCode: Het annuleren van een activatiecode is niet mogelijk zodra het leermiddel in gebruik is genomen.
   x-afkorting: ACT
   x-status: beta-draft
   x-beheer: Werkgroep Verwerven en in gebruik nemen
@@ -27,53 +39,42 @@ info:
 components:
   schemas:
     schemaVersion:
-      description: 'Schema version of this API using semantic versioning 2.0.0.
-
-        The API version number is communicated in the header.
-
-        The major version is communicated in the URI.
-
-        For more information see the [Edu-V versioning guidelines](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
-
-        '
+      description: |-
+        Schemaversie van deze API volgens semantic versioning 2.0.0.
+        Het versienummer van de API wordt in de header meegegeven.
+        De majorversie staat in de URI.
+        Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 0.10.0-rc.1
+      default: 0.10.0-rc.2
     ActivationCodeRequest:
       title: ActivationCodeRequest
-      description: 'Request send by the `Bestelomgeving leermiddelen` to the `Licentieregistratie` to
-        request a specified quantity of activation codes for a single Product. These activation codes
-        can be sold by the `Bestelomgeving leermiddelen` and can be used to specify schoolstudent, schoolemployee
-        or Personal Entitlements.
-
-        '
+      description: 'Verzoek van de `Bestelomgeving leermiddelen` aan de `Licentieregistratie` om een opgegeven
+        aantal activatiecodes voor één leermiddel. De `Bestelomgeving leermiddelen` kan deze activatiecodes
+        verkopen; ze kunnen gebruikt worden voor schoolstudent-, schoolemployee- of persoonlijke entitlements.'
       type: object
       x-tags:
       - ActivationCode
-      x-toelichting: Het ActivationCodeRequest bericht wordt door de Bestelomgeving leermiddelen verstuurd
-        naar de Licentieregistratie binnen de activationcode. In de berichtspecificatie is een requestReferenceId
-        opgenomen die wordt bepaald door de verzender. Dit stelt de verzender in staat om bevestigingsberichten
-        vanuit de Licentieregistratie terug te relateren aan het verstuurde activationCodeRequest bericht.
-        Dit is vergelijkbaar met de uitwisselingsvariant die ook geïmplementeerd is voor aanspraken (Entitlements).
+      x-toelichting: Het ActivationCodeRequest bericht wordt door de Bestelomgeving leermiddelen
+        verstuurd naar de Licentieregistratie binnen de activationcode. In de berichtspecificatie is
+        een requestReferenceId opgenomen die wordt bepaald door de verzender. Dit stelt de verzender
+        in staat om bevestigingsberichten vanuit de Licentieregistratie terug te relateren aan het
+        verstuurde activationCodeRequest bericht. Dit is vergelijkbaar met de uitwisselingsvariant
+        die ook geïmplementeerd is voor aanspraken (Entitlements).
       properties:
         requestReferenceId:
           type: string
-          description: 'Unique requestReferenceId for this request. This referenceId is used by the Event
-            Mediator of the `Bestelomgeving leermiddelen` to match the ActivationCodeConfirmation confirmation
-            message(s) send by the `Licentieregistratie`.
-
-            If a party receives another request with the same requestReferenceId value, the receiving
-            party should not process the request again. It should send the confirmation again.
-
-            '
+          description: |-
+            Referentienummer voor het aanvragen van een activatiecode. Unieke requestReferenceId voor dit verzoek. De event mediator van de `Bestelomgeving leermiddelen` gebruikt deze referentie om de bevestigingsberichten ActivationCodeConfirmation van de `Licentieregistratie` aan het verzoek te koppelen.
+            Ontvangt een partij nog een verzoek met dezelfde requestReferenceId, dan behoort de ontvangende partij het verzoek niet opnieuw te verwerken. Zij behoort de bevestiging opnieuw te sturen.
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b73
-          x-vullingsregel: Dit nummer wordt gebruikt door de event mediator van de Bestelomgeving leermiddelen
-            om een logboek bij te houden van verzonden en ontvangen meldingen en terugmeldingen met betrekking
-            tot een unieke aanvraag van een activatiecode.
+          x-vullingsregel: Dit nummer wordt gebruikt door de event mediator van de Bestelomgeving
+            leermiddelen om een logboek bij te houden van verzonden en ontvangen meldingen en
+            terugmeldingen met betrekking tot een unieke aanvraag van een activatiecode.
         productId:
           type: string
-          description: The Product for which a `Bestelomgeving leermiddelen` requests (an) activation
-            code(s). The productId can be retrieved from the Catalogue API from the supplier of the learning
-            material.
+          description: Referentie naar de Product-beschrijving in de Catalogue API van het
+            leermiddel waarvoor een activatiecode wordt aangevraagd. De productId is op te halen uit
+            de Catalogue API van de leverancier van het leermiddel.
           x-voorbeeld: '8717927130834'
           x-vullingsregel: 'Een aanvraag voor een activatiecode verwijst naar exact 1 Product-Beschrijving
             (Leermiddel- of Setbeschrijving)
@@ -81,13 +82,14 @@ components:
             Waarde mag niet gewijzigd worden'
         quantity:
           type: integer
-          description: Total requested activation codes for the Product.
+          description: Aantal activatiecodes dat wordt aangevraagd.
           example: 1
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         contractId:
           type: string
-          description: An optional unique identifier for a contract between the two suppliers where this
-            requests belongs to.
+          description: Optionele unieke identifier van een contract tussen de leverancier van het
+            leermiddel en de leverancier die de verwerving verzorgt. De aanvraag voor de
+            activatiecode wordt conform de afspraken uit dit contract behandeld.
           x-voorbeeld: 2022-12-v1
           x-vullingsregel: Waarde mag niet gewijzigd worden.
       required:
@@ -96,112 +98,77 @@ components:
       - quantity
     ActivationCodeConfirmation:
       title: ActivationCodeConfirmation
-      description: "The confirmation that is send back by the `Licentieregistratie` as an asynchronous\
-        \ reply to the request of the `Bestelomgeving leermiddelen`.\nThe `Licentieregistratie` includes\
-        \ in the confirmation message the requested activation codes. In case the `Licentieregistratie`\
-        \ cannot generate these codes a functional status code and message is replied. \nConfirmations\
-        \ are only handled once. If a confirmation with the similar requestReferenceId is received the\
-        \ processing is only done the first time. The confirmation may be send multiple times, but always\
-        \ with the same responseReferenceId. In this way the `Bestelomgeving leermiddelen` can validate\
-        \ that the confirmation is processed only once.\n\nFunctional status codes and messages are described\
-        \ in the Documentation.\n"
+      description: |-
+        De bevestiging die de `Licentieregistratie` als asynchroon antwoord op het verzoek van de `Bestelomgeving leermiddelen` terugstuurt.
+        De `Licentieregistratie` neemt de aangevraagde activatiecodes op in het bevestigingsbericht. Kan de `Licentieregistratie` deze codes niet genereren, dan antwoordt zij met een functionele statuscode en -melding.
+        Bevestigingen worden maar één keer verwerkt. Wordt een bevestiging met dezelfde requestReferenceId ontvangen, dan vindt de verwerking alleen de eerste keer plaats. De bevestiging mag meerdere keren verstuurd worden, maar altijd met dezelfde responseReferenceId. Zo kan de `Bestelomgeving leermiddelen` controleren dat de bevestiging maar één keer verwerkt is.
+
+        Functionele statuscodes en -meldingen zijn beschreven in de documentatie.
       type: object
       x-tags:
       - ActivationCode
-      x-toelichting: De Licentieregistratie reageert op een ActivationCodeRequest bericht met een ActivationCodeConfirmation
-        bevestigingsbericht. In dit bevestigingsbericht worden de activatiecodes opgenomen. In aanvulling
-        hierop wordt optioneel de informatie uit de aanvraag (product, contractId) ook bevestigd. Door
-        ook een tijdstempel op te nemen kan dit bevestigingsbericht worden gezien als een formele levering
-        van activatiecodes van aan de Bestelomgeving leermiddelen.
+      x-toelichting: De Licentieregistratie reageert op een ActivationCodeRequest bericht met een
+        ActivationCodeConfirmation bevestigingsbericht. In dit bevestigingsbericht worden de
+        activatiecodes opgenomen. In aanvulling hierop wordt optioneel de informatie uit de aanvraag
+        (product, contractId) ook bevestigd. Door ook een tijdstempel op te nemen kan dit
+        bevestigingsbericht worden gezien als een formele levering van activatiecodes van aan de
+        Bestelomgeving leermiddelen.
       properties:
         requestReferenceId:
           type: string
-          description: The requestReferenceId that was send by the `Bestelomgeving leermiddelen` as part
-            of the ActivationCodeRequest event
+          description: 'De referentie van de `Bestelomgeving leermiddelen` waarop dit bevestigingsbericht
+            een antwoord is: de requestReferenceId uit het ActivationCodeRequest.'
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b73
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         responseReferenceId:
           type: string
-          description: A reference to this confirmation message send by the `Licentieregistratie`.
+          description: De referentie van de `Licentieregistratie` voor dit bevestigingsbericht.
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b76
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         productId:
           type: string
-          description: The productId which was part of the ActivationCodeRequest Event send by the `Bestelomgeving
-            leermiddelen`. The activation codes give Students or Employees the possibility to activate
-            this Product.
+          description: Verwijzing naar de unieke identifier van het leermiddel uit het
+            ActivationCodeRequest van de `Bestelomgeving leermiddelen`. Met de activatiecodes kunnen
+            onderwijsdeelnemers of onderwijsmedewerkers dit leermiddel activeren.
           x-voorbeeld: '8717927130834'
           x-vullingsregel: Waarde mag gewijzigd worden.
         activationCodes:
           type: array
-          description: 'List of activation codes which can be used to activate the Product.
-
-            '
+          description: 'Door de `Licentieregistratie` gegenereerde lijst van activatiecodes voor het leermiddel.'
           items:
             type: string
-            description: Activation code which can be used to activate the Product
+            description: Activatiecode waarmee het leermiddel geactiveerd kan worden.
           x-voorbeeld: '[XXXXXX, YYYYYY, ZZZZZZ]'
           x-vullingsregel: 'Waarde wordt gevuld indien het verzoek succesvol is verwerkt
 
             Waarde mag niet gewijzigd worden.'
         processedTimestamp:
           type: string
-          description: 'The moment that the activation codes were generated by the `Licentieregistratie`
-            and the request was processed. As Events and confirmation messages are send asynchronous,
-            this is not the moment the confirmation message was send by the `Licentieregistratie` to the
-            `Bestelomgeving leermiddelen`.
+          description: |-
+            Tijdstip waarop de `Licentieregistratie` de activatiecodes heeft gegenereerd en het verzoek heeft verwerkt. Omdat berichten en bevestigingen asynchroon verstuurd worden, is dit niet het moment waarop de `Licentieregistratie` het bevestigingsbericht naar de `Bestelomgeving leermiddelen` heeft gestuurd.
 
-
-            Format: Conform openapi in ZULU time as specified in RFC 3339, section 5.6
-
-            '
+            Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).
           format: date-time
           example: '2017-07-21T17:32:28Z'
-          x-vullingsregel: Het tijdstip kan afwijken van het versturen van het bevestigingsbericht. Intentie
-            is om aan te geven wanneer het bericht is verwerkt.
+          x-vullingsregel: Het tijdstip kan afwijken van het versturen van het bevestigingsbericht.
+            Intentie is om aan te geven wanneer het bericht is verwerkt.
         success:
           type: boolean
-          description: 'Boolean indicating the ActivationCodeRequest event was processed successfully.
-
-            When the `Licentieregistratie` disagrees with the request a false will be returned, along
-            with a status code and a status message.
-
-            '
-          x-vullingsregel: False indien de Licentieregistratie niet akkoord is of er een fout is opgetreden.
+          description: |-
+            Indicatie of de `Licentieregistratie` het ActivationCodeRequest heeft kunnen verwerken.
+            Is de `Licentieregistratie` het niet eens met het verzoek, dan is de waarde false, samen met een statuscode en statusmelding.
+          x-vullingsregel: False indien de Licentieregistratie niet akkoord is of er een fout is
+            opgetreden.
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nActivationCode API (50xx):\n  * `5001` - requestReferenceId unknown:\
-            \ requestReferenceId onbekend\n  * `5002` - requestReferenceId already used: requestReferenceId\
-            \ is al eerder gebruikt.\n  * `5003` - responseReferenceId unknown: responseReferenceId onbekend\n\
-            \  * `5004` - responseReferenceId already used: responseReferenceId is al eerder gebruikt.\n\
-            \  * `5011` - activationCode unknown: Activatiecode is onbekend\n  * `5021` - productId missing:\
-            \ Specificatie van Product ontbreekt\n  * `5022` - productId unknown: Gespecificeerd Product\
-            \ onbekend bij Ontvanger\n  * `5023` - Product not yet for sale: Gespecificeerd Product is\
-            \ nog niet in de verkoop\n  * `5024` - Product not available: Gespecificeerd Product is niet\
-            \ beschikbaar.\n  * `5025` - Product no longer for sale: Gespecificeerd Product is niet langer\
-            \ in de verkoop\n  * `5026` - Product does not support activation codes: Gespecificeerd Product\
-            \ kan niet worden verkocht middels een activatiecode.\n  * `5041` - contractId unknown: Gespecificeerd\
-            \ contractId is onbekend bij de ontvangende Licentieregistratie\n  * `5042` - Contract restrictions:\
-            \ Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van\
-            \ het leermiddel en de leverancier die de verwerving faciliteert.\n  * `5051` - License registered\
-            \ on activationCode: Het annuleren van een activatiecode is niet mogelijk zodra het leermiddel\
-            \ in gebruik is genomen."
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
+            zie de beschrijving van deze API.'
           x-voorbeeld: 0
           x-vullingsregel: Zie status en foutcodes
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
           x-vullingsregel: Zie status en foutcodes
       required:
       - requestReferenceId
@@ -221,11 +188,9 @@ components:
         - activationCodes
     ActivationCodeRevokeRequest:
       title: ActivationCodeRevokeRequest
-      description: 'Request send by the `Bestelomgeving leermiddelen` to the `Licentieregistratie` with
-        a request to revoke an activation code. After the revoke, the activation code cannot be used to
-        activate a Product.
-
-        '
+      description: 'Verzoek van de `Bestelomgeving leermiddelen` aan de `Licentieregistratie` om een activatiecode
+        in te trekken. Na het intrekken kan de activatiecode niet meer gebruikt worden om een leermiddel
+        te activeren.'
       type: object
       x-tags:
       - ActivationCode
@@ -242,27 +207,25 @@ components:
       properties:
         requestReferenceId:
           type: string
-          description: 'Unique requestReferenceId for this request. This referenceId is used by the Event
-            Mediator of the `Bestelomgeving leermiddelen` to match the ActivationCodeRevokeConfirmation
-            confirmation message(s) send by the `Licentieregistratie`.
-
-            If a party receives another request with the same requestReferenceId value, the receiving
-            party should not process the request again. It should send the confirmation again.
-
-            '
+          description: |-
+            Referentienummer voor het intrekken van een activatiecode. Unieke requestReferenceId voor dit verzoek. De event mediator van de `Bestelomgeving leermiddelen` gebruikt deze referentie om de bevestigingsberichten ActivationCodeRevokeConfirmation van de `Licentieregistratie` aan het verzoek te koppelen.
+            Ontvangt een partij nog een verzoek met dezelfde requestReferenceId, dan behoort de ontvangende partij het verzoek niet opnieuw te verwerken. Zij behoort de bevestiging opnieuw te sturen.
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b73
-          x-vullingsregel: Dit nummer wordt gebruikt door de event mediator van de Bestelomgeving leermiddelen
-            of de Licentieregistratie om een logboek bij te houden van verzonden en ontvangen meldingen
-            en terugmeldingen met betrekking tot een unieke aanvraag van een activatiecode.
+          x-vullingsregel: Dit nummer wordt gebruikt door de event mediator van de Bestelomgeving
+            leermiddelen of de Licentieregistratie om een logboek bij te houden van verzonden en
+            ontvangen meldingen en terugmeldingen met betrekking tot een unieke aanvraag van een
+            activatiecode.
         activationCode:
           type: string
-          description: Activation code which should be revoked by the `Licentieregistratie`.
+          description: Door de `Licentieregistratie` gegenereerde activatiecode die ingetrokken behoort
+            te worden.
           x-voorbeeld: XXXXXX
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         responseReferenceId:
           type: string
-          description: Optional reference to the responseReferenceID of the confirmation message in which
-            the `Licentieregistratie` send the activation code to the `Bestelomgeving leermiddelen`.
+          description: Optionele verwijzing naar de responseReferenceId van het bevestigingsbericht
+            (ActivationCodeConfirmation) waarin de `Licentieregistratie` de activatiecode aan de
+            `Bestelomgeving leermiddelen` heeft geleverd.
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b76
           x-vullingsregel: Waarde mag niet gewijzigd worden
       required:
@@ -270,98 +233,62 @@ components:
       - activationCode
     ActivationCodeRevokeConfirmation:
       title: ActivationCodeRevokeConfirmation
-      description: "The confirmation that is send back by the `Licentieregistratie` as an asynchronous\
-        \ reply to the request of the `Bestelomgeving leermiddelen`.\nThe `Licentieregistratie` will send\
-        \ a confirmation message back to the `Bestelomgeving leermiddelen` including a success parameter\
-        \ indicating if the revoke has been processed successfully. In case the revoke was not processed,\
-        \ the `Licentieregistratie` replies with a functional status code and message. \nConfirmations\
-        \ are only handled once. If a confirmation with the similar requestReferenceId is received the\
-        \ processing is only done the first time. The confirmation may be send multiple times, but always\
-        \ with the same responseReferenceId. In this way the `Bestelomgeving leermiddelen` can validate\
-        \ that the response is processed only once.\n\nFunctional status codes and messages are described\
-        \ in the Documentation.\n"
+      description: |-
+        De bevestiging die de `Licentieregistratie` als asynchroon antwoord op het verzoek van de `Bestelomgeving leermiddelen` terugstuurt.
+        De `Licentieregistratie` stuurt een bevestigingsbericht terug met een parameter success die aangeeft of het intrekken is gelukt. Is het intrekken niet verwerkt, dan antwoordt de `Licentieregistratie` met een functionele statuscode en -melding.
+        Bevestigingen worden maar één keer verwerkt. Wordt een bevestiging met dezelfde requestReferenceId ontvangen, dan vindt de verwerking alleen de eerste keer plaats. De bevestiging mag meerdere keren verstuurd worden, maar altijd met dezelfde responseReferenceId. Zo kan de `Bestelomgeving leermiddelen` controleren dat de response maar één keer verwerkt is.
+
+        Functionele statuscodes en -meldingen zijn beschreven in de documentatie.
       type: object
       x-tags:
       - ActivationCode
-      x-toelichting: De Licentieregistratie reageert op een ActivationCodeRevokeRequest met een bevestigingsbericht
-        ActivationCodeRevokeConfirmation.
+      x-toelichting: De Licentieregistratie reageert op een ActivationCodeRevokeRequest met een
+        bevestigingsbericht ActivationCodeRevokeConfirmation.
       properties:
         requestReferenceId:
           type: string
-          description: The requestReferenceId that was send by the `Bestelomgeving leermiddelen` as part
-            of the ActivationCodeRequest event
+          description: De referentie van de `Bestelomgeving leermiddelen` waarop dit
+            bevestigingsbericht een antwoord is.
           x-voorbeeld: eacb81ef-c9d5-4bd8-a624-4088bee04b73
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         responseReferenceId:
           type: string
-          description: A reference to this confirmation message send by the `Licentieregistratie` to the
-            `Bestelomgeving leermiddelen`.
+          description: De referentie van de `Licentieregistratie` voor dit bevestigingsbericht aan
+            de `Bestelomgeving leermiddelen`.
           x-voorbeeld: 24e39454-5360-4ba4-819f-03e59b8dd679
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         activationCode:
           type: string
-          description: The activation code which was part of the ActivationCodeRevokeRequest Event send
-            by the `Bestelomgeving leermiddelen`.
+          description: De activatiecode uit het ActivationCodeRevokeRequest van de `Bestelomgeving
+            leermiddelen`.
           x-voorbeeld: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX
           x-vullingsregel: Waarde mag niet gewijzigd worden.
         processedTimestamp:
           type: string
-          description: 'The moment that the activation codes were revoked by the `Licentieregistratie`
-            and the request was processed. As Events and confirmation messages are send asynchronous,
-            this is not the moment the confirmation message was send by the `Licentieregistratie` to the
-            `Bestelomgeving leermiddelen`.
+          description: |-
+            Tijdstip waarop de `Licentieregistratie` de activatiecode heeft ingetrokken en het verzoek heeft verwerkt. Omdat berichten en bevestigingen asynchroon verstuurd worden, is dit niet het moment waarop de `Licentieregistratie` het bevestigingsbericht naar de `Bestelomgeving leermiddelen` heeft gestuurd.
 
-
-            Format: Conform openapi in ZULU time as specified in RFC 3339, section 5.6
-
-            '
+            Formaat: volgens OpenAPI in ZULU-tijd, zoals gespecificeerd in [RFC 3339, sectie 5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6).
           format: date-time
           example: '2017-07-21T17:32:28Z'
-          x-vullingsregel: Het tijdstip kan afwijken van het versturen van het bevestigingsbericht. Intentie
-            is om aan te geven wanneer het bericht is verwerkt.
+          x-vullingsregel: Het tijdstip kan afwijken van het versturen van het bevestigingsbericht.
+            Intentie is om aan te geven wanneer het bericht is verwerkt.
         success:
           type: boolean
-          description: 'Boolean indicating the ActivationCodeRevokeRequest event was processed successfully.
-
-            When the `Licentieregistratie` disagrees with the request a false will be returned, along
-            with a status code and a status message.
-
-            '
+          description: |-
+            Indicatie of de `Licentieregistratie` het ActivationCodeRevokeRequest heeft kunnen verwerken.
+            Is de `Licentieregistratie` het niet eens met het verzoek, dan is de waarde false, samen met een statuscode en statusmelding.
           x-vullingsregel: False indien de Ontvanger niet akkoord is of er een fout is opgetreden.
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nActivationCode API (50xx):\n  * `5001` - requestReferenceId unknown:\
-            \ requestReferenceId onbekend\n  * `5002` - requestReferenceId already used: requestReferenceId\
-            \ is al eerder gebruikt.\n  * `5003` - responseReferenceId unknown: responseReferenceId onbekend\n\
-            \  * `5004` - responseReferenceId already used: responseReferenceId is al eerder gebruikt.\n\
-            \  * `5011` - activationCode unknown: Activatiecode is onbekend\n  * `5021` - productId missing:\
-            \ Specificatie van Product ontbreekt\n  * `5022` - productId unknown: Gespecificeerd Product\
-            \ onbekend bij Ontvanger\n  * `5023` - Product not yet for sale: Gespecificeerd Product is\
-            \ nog niet in de verkoop\n  * `5024` - Product not available: Gespecificeerd Product is niet\
-            \ beschikbaar.\n  * `5025` - Product no longer for sale: Gespecificeerd Product is niet langer\
-            \ in de verkoop\n  * `5026` - Product does not support activation codes: Gespecificeerd Product\
-            \ kan niet worden verkocht middels een activatiecode.\n  * `5041` - contractId unknown: Gespecificeerd\
-            \ contractId is onbekend bij de ontvangende Licentieregistratie\n  * `5042` - Contract restrictions:\
-            \ Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van\
-            \ het leermiddel en de leverancier die de verwerving faciliteert.\n  * `5051` - License registered\
-            \ on activationCode: Het annuleren van een activatiecode is niet mogelijk zodra het leermiddel\
-            \ in gebruik is genomen."
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
+            zie de beschrijving van deze API.'
           x-voorbeeld: 0
           x-vullingsregel: Zie status en foutcodes
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
           x-vullingsregel: Zie status en foutcodes
       required:
       - requestReferenceId
@@ -372,41 +299,17 @@ components:
       - status
     StatusResponse:
       title: StatusResponse
-      description: Functional status code and status message.
+      description: Functionele statuscode en statusmelding.
       type: object
       properties:
         status:
           type: integer
-          description: "Functional status code, as defined in \"Status- en foutcodes 1.0.0\".\nCodes are sent as integers without\
-            \ leading zeros (0011 = 11).\n\nAlgemeen (00xx) - applies to every\
-            \ API:\n  * `0000` - OK: Bevraging succesvol (HTTP 200).\n  * `0001` - Created: Bericht heeft\
-            \ geleid tot registratie van een nieuwe entiteit (HTTP 201).\n  * `0002` - Accepted: Bericht\
-            \ geaccepteerd (HTTP 202).\n  * `0011` - Schema incorrect: Schemavalidatie niet succesvol\
-            \ (HTTP 400).\n  * `0012` - schemaVersion not supported: De ontvanger kan de gehanteerde schemaVersion\
-            \ niet verwerken (HTTP 400).\n  * `0021` - scope required: Leverancier is niet geautoriseerd\
-            \ voor scope (HTTP 401).\n  * `0022` - consent required: Informatieobject van classificatie\
-            \ IV zonder geactiveerde gegevensdienst (HTTP 403).\n  * `0023` - school unknown: De client\
-            \ communiceert in de context van een Onderwijsorganisatie die niet bekend is bij de server\
-            \ (HTTP 400).\n  * `0099` - Overige reden: Vullingsregel: neem in statusMessage een beschrijving\
-            \ van de reden op.\n\nActivationCode API (50xx):\n  * `5001` - requestReferenceId unknown:\
-            \ requestReferenceId onbekend\n  * `5002` - requestReferenceId already used: requestReferenceId\
-            \ is al eerder gebruikt.\n  * `5003` - responseReferenceId unknown: responseReferenceId onbekend\n\
-            \  * `5004` - responseReferenceId already used: responseReferenceId is al eerder gebruikt.\n\
-            \  * `5011` - activationCode unknown: Activatiecode is onbekend\n  * `5021` - productId missing:\
-            \ Specificatie van Product ontbreekt\n  * `5022` - productId unknown: Gespecificeerd Product\
-            \ onbekend bij Ontvanger\n  * `5023` - Product not yet for sale: Gespecificeerd Product is\
-            \ nog niet in de verkoop\n  * `5024` - Product not available: Gespecificeerd Product is niet\
-            \ beschikbaar.\n  * `5025` - Product no longer for sale: Gespecificeerd Product is niet langer\
-            \ in de verkoop\n  * `5026` - Product does not support activation codes: Gespecificeerd Product\
-            \ kan niet worden verkocht middels een activatiecode.\n  * `5041` - contractId unknown: Gespecificeerd\
-            \ contractId is onbekend bij de ontvangende Licentieregistratie\n  * `5042` - Contract restrictions:\
-            \ Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van\
-            \ het leermiddel en de leverancier die de verwerving faciliteert.\n  * `5051` - License registered\
-            \ on activationCode: Het annuleren van een activatiecode is niet mogelijk zodra het leermiddel\
-            \ in gebruik is genomen."
+          description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
+            Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
+            zie de beschrijving van deze API.'
         statusMessage:
           type: string
-          description: See functional status messages within the Documentation.
+          description: Zie de functionele statusmeldingen in de documentatie.
       required:
       - status
   securitySchemes:
@@ -417,32 +320,33 @@ components:
           tokenUrl: https://api.example.com/oauth2/token
           refreshUrl: https://api.example.com/oauth2/token
           scopes:
-            eduv.activationcode: scope needed to send and receive ActivationCode Events and Confirmation
-              messages.
+            eduv.activationcode: scope needed to send and receive ActivationCode Events and
+              Confirmation messages.
       description: ''
   responses:
     BadRequest:
-      description: Bad Request - schema validation failed, unsupported schemaVersion, or unknown school
-        (status 0011 / 0012 / 0023).
+      description: 'Bad Request: schemavalidatie mislukt, schemaVersion niet ondersteund of school onbekend
+        (status 0011 / 0012 / 0023).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Unauthorized:
-      description: Unauthorized - the supplier is not authorised for the requested scope (status 0021).
+      description: 'Unauthorized: de leverancier is niet geautoriseerd voor de gevraagde scope (status
+        0021).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     Forbidden:
-      description: Forbidden - the information object is classification IV and the gegevensdienst has
-        not been activated (status 0022).
+      description: 'Forbidden: het informatieobject heeft classificatie IV en de gegevensdienst is niet
+        geactiveerd (status 0022).'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StatusResponse'
     ServerError:
-      description: Internal Server Error - general server-side error.
+      description: 'Internal Server Error: algemene fout aan de serverkant.'
       content:
         application/json:
           schema:
@@ -456,12 +360,10 @@ paths:
       - Licentieregistratie
       x-tags:
       - ActivationCode
-      description: 'As a `Bestelomgeving leermiddelen` request an activation code from the `Licentieregistratie`.
+      description: |-
+        Als `Bestelomgeving leermiddelen` een activatiecode aanvragen bij de `Licentieregistratie`.
 
-
-        The `Licentieregistratie` is the provider of this endpoint.
-
-        The `Bestelomgeving leermiddelen` should give a 405 HTTP status as result when called.'
+        De `Licentieregistratie` is aanbieder van dit endpoint. De `Bestelomgeving leermiddelen` behoort HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
       responses:
         '202':
           description: Accepted
@@ -472,7 +374,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '405':
-          description: Method Not Allowed - Licentieregistratie is provider of this endpoint
+          description: 'Method Not Allowed: de `Licentieregistratie` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       requestBody:
@@ -491,13 +393,10 @@ paths:
       - Licentieregistratie
       x-tags:
       - ActivationCode
-      description: 'As a `Bestelomgeving leermiddelen` request the `Licentieregistratie` to revoke an
-        activation code.
+      description: |-
+        Als `Bestelomgeving leermiddelen` de `Licentieregistratie` verzoeken een activatiecode in te trekken.
 
-
-        The `Licentieregistratie` is the provider of this endpoint.
-
-        The `Bestelomgeving leermiddelen` should give a 405 HTTP status as result when called.'
+        De `Licentieregistratie` is aanbieder van dit endpoint. De `Bestelomgeving leermiddelen` behoort HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
       responses:
         '202':
           description: Accepted
@@ -508,7 +407,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '405':
-          description: Method Not Allowed - Licentieregistratie is provider of this endpoint
+          description: 'Method Not Allowed: de `Licentieregistratie` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       requestBody:
@@ -527,9 +426,10 @@ paths:
       - Bestelomgeving leermiddelen
       x-tags:
       - ActivationCode
-      description: "As a `Licentieregistratie` confirm the activation code request to the `Bestelomgeving\
-        \ leermiddelen`.\n\nThe `Bestelomgeving leermiddelen` is the provider of this endpoint. \nThe\
-        \ `Licentieregistratie` should give a 405 HTTP status as result when called."
+      description: |-
+        Als `Licentieregistratie` de aanvraag van een activatiecode bevestigen aan de `Bestelomgeving leermiddelen`.
+
+        De `Bestelomgeving leermiddelen` is aanbieder van dit endpoint. De `Licentieregistratie` behoort HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
       responses:
         '202':
           description: Accepted
@@ -540,7 +440,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '405':
-          description: Method Not Allowed - Bestelomgeving leermiddelen is provider of this endpoint
+          description: 'Method Not Allowed: de `Bestelomgeving leermiddelen` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       requestBody:
@@ -559,9 +459,10 @@ paths:
       - Bestelomgeving leermiddelen
       x-tags:
       - ActivationCode
-      description: "As a `Licentieregistratie` confirm the activation code revoke request to the `Bestelomgeving\
-        \ leermiddelen`.\n\nThe `Bestelomgeving leermiddelen` is the provider of this endpoint. \nThe\
-        \ `Licentieregistratie` should give a 405 HTTP status as result when called."
+      description: |-
+        Als `Licentieregistratie` het verzoek tot intrekken van een activatiecode bevestigen aan de `Bestelomgeving leermiddelen`.
+
+        De `Bestelomgeving leermiddelen` is aanbieder van dit endpoint. De `Licentieregistratie` behoort HTTP-status 405 terug te geven als dit endpoint wordt aangeroepen.
       responses:
         '202':
           description: Accepted
@@ -572,7 +473,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '405':
-          description: Method Not Allowed - Bestelomgeving leermiddelen is provider of this endpoint
+          description: 'Method Not Allowed: de `Bestelomgeving leermiddelen` is aanbieder van dit endpoint.'
         '500':
           $ref: '#/components/responses/ServerError'
       requestBody:
