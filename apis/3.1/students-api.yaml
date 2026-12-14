@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Students API
-  version: 1.2.0-rc.2
+  version: 1.2.0-rc.3
   description: |
     De Students API wordt geïmplementeerd door het `Administratiesysteem onderwijsdeelnemer`.
 
@@ -58,7 +58,7 @@ components:
         De majorversie staat in de URI.
         Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 1.2.0-rc.2
+      default: 1.2.0-rc.3
     Student:
       title: Student
       description: |-
@@ -253,7 +253,6 @@ components:
           example: '2022-08-11T15:31:12Z'
       required:
       - givenName
-      - preferredFirstName
       - familyName
       - status
       - dateCreated
