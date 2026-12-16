@@ -165,11 +165,9 @@ components:
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
           x-voorbeeld: 0
-          x-vullingsregel: Zie status en foutcodes
         statusMessage:
           type: string
           description: Zie de functionele statusmeldingen in de documentatie.
-          x-vullingsregel: Zie status en foutcodes
       required:
       - requestReferenceId
       - responseReferenceId
@@ -285,11 +283,9 @@ components:
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
           x-voorbeeld: 0
-          x-vullingsregel: Zie status en foutcodes
         statusMessage:
           type: string
           description: Zie de functionele statusmeldingen in de documentatie.
-          x-vullingsregel: Zie status en foutcodes
       required:
       - requestReferenceId
       - responseReferenceId
