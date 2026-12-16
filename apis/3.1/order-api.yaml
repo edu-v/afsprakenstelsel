@@ -346,11 +346,9 @@ components:
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
           x-voorbeeld: 0 (=OK)
-          x-vullingsregel: Zie status en foutcodes.
         statusMessage:
           type: string
           description: Zie de functionele statusmeldingen in de documentatie.
-          x-vullingsregel: Zie status en foutcodes.
         orderConfirmationLines:
           type: array
           description: Optionele terugkoppeling per leermiddel.
@@ -384,11 +382,9 @@ components:
                   Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke
                   codes: zie de beschrijving van deze API.'
                 x-voorbeeld: 0 (=OK)
-                x-vullingsregel: Zie status en foutcodes.
               statusMessage:
                 type: string
-                description: Zie de functionele statuscodes in de documentatie.
-                x-vullingsregel: Zie status en foutcodes.
+                description: Zie de functionele statusmeldingen in de documentatie.
             required:
             - productId
             - status
@@ -584,11 +580,9 @@ components:
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
           x-voorbeeld: 0 (=OK)
-          x-vullingsregel: Zie status en foutcodes.
         statusMessage:
           type: string
           description: Zie de functionele statusmeldingen in de documentatie.
-          x-vullingsregel: Zie status en foutcodes.
         creditOrderConfirmationLines:
           type: array
           description: Optionele terugkoppeling per leermiddel.
@@ -621,11 +615,9 @@ components:
                   Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke
                   codes: zie de beschrijving van deze API.'
                 x-voorbeeld: 0 (=OK)
-                x-vullingsregel: Zie status en foutcodes.
               statusMessage:
                 type: string
-                description: Zie de functionele statuscodes in de documentatie.
-                x-vullingsregel: Zie status en foutcodes.
+                description: Zie de functionele statusmeldingen in de documentatie.
             required:
             - productId
             - status
