@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Delivery API
-  version: 2.1.0-rc.2
+  version: 2.1.0-rc.3
   description: |
     De Delivery API wordt geïmplementeerd door de `Bestelomgeving leermiddelen` en de `Aanspraakmanager`.
     De Delivery API wordt gebruikt om alle informatie te delen die nodig is voor de digitale levering van digitale leermiddelen.
@@ -73,7 +73,7 @@ components:
         De majorversie staat in de URI.
         Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 2.1.0-rc.2
+      default: 2.1.0-rc.3
     DeliveryOrderRequest:
       title: DeliveryOrderRequest
       description: |-
@@ -356,6 +356,25 @@ components:
           description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
+          x-eduv-error-codes:
+          - '4122'
+          - '4123'
+          - '4124'
+          - '4125'
+          - '4132'
+          - '4134'
+          - '4136'
+          - '4138'
+          - '4140'
+          - '4141'
+          - '4142'
+          - '4151'
+          - '4152'
+          - '4153'
+          - '4161'
+          - '4171'
+          - '4172'
+          - '4173'
           x-voorbeeld: 0
         statusMessage:
           type: string
