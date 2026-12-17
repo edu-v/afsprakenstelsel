@@ -66,14 +66,14 @@
 <body>
 
 <h1>ActivationCode API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 16 December 2026 &nbsp;|&nbsp; Bron: activationcode-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 17 December 2026 &nbsp;|&nbsp; Bron: activationcode-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v0.10.0-rc.2</span><span class="status-badge status-beta">Beta Draft</span>
+  <span class="version-badge">v0.10.0-rc.3</span><span class="status-badge status-beta">Beta Draft</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-beta">Beta Draft</span></td></tr>
-<tr><td>Versie</td><td>0.10.0-rc.2</td></tr>
+<tr><td>Versie</td><td>0.10.0-rc.3</td></tr>
 <tr><td>Afkorting</td><td>ACT</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Verwerven en in gebruik nemen</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -85,7 +85,7 @@
 <div class="description"><p>De ActivationCode API wordt geïmplementeerd door de referentiecomponenten <code>Bestelomgeving leermiddelen</code> en <code>Licentieregistratie</code>.</p><p>De <code>Bestelomgeving leermiddelen</code> kan bij de <code>Licentieregistratie</code> een activatiecode aanvragen of intrekken.</p><p>Verzoeken worden via asynchrone transacties verstuurd en ontvangen. De <code>Licentieregistratie</code> moet daarom endpoints implementeren om verzoeken te ontvangen. Daarnaast moet de <code>Bestelomgeving leermiddelen</code> bevestigingsendpoints implementeren om van de <code>Licentieregistratie</code> bevestigingen te ontvangen dat verzoeken zijn verwerkt.</p><p><strong>Statuscodes ActivationCode API (50xx)</strong></p><ul><li><code>5001</code> - requestReferenceId unknown: requestReferenceId onbekend</li><li><code>5002</code> - requestReferenceId already used: requestReferenceId is al eerder gebruikt.</li><li><code>5003</code> - responseReferenceId unknown: responseReferenceId onbekend</li><li><code>5004</code> - responseReferenceId already used: responseReferenceId is al eerder gebruikt.</li><li><code>5011</code> - activationCode unknown: Activatiecode is onbekend</li><li><code>5021</code> - productId missing: Specificatie van Product ontbreekt</li><li><code>5022</code> - productId unknown: Gespecificeerd Product onbekend bij Ontvanger</li><li><code>5023</code> - Product not yet for sale: Gespecificeerd Product is nog niet in de verkoop</li><li><code>5024</code> - Product not available: Gespecificeerd Product is niet beschikbaar.</li><li><code>5025</code> - Product no longer for sale: Gespecificeerd Product is niet langer in de verkoop</li><li><code>5026</code> - Product does not support activation codes: Gespecificeerd Product kan niet worden verkocht middels een activatiecode.</li><li><code>5041</code> - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie</li><li><code>5042</code> - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.</li><li><code>5051</code> - License registered on activationCode: Het annuleren van een activatiecode is niet mogelijk zodra het leermiddel in gebruik is genomen.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
-  <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
+  <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes (response)</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="method method-put">PUT</span></td>

@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: ActivationCode API
-  version: 0.10.0-rc.2
+  version: 0.10.0-rc.3
   description: |
     De ActivationCode API wordt geïmplementeerd door de referentiecomponenten `Bestelomgeving leermiddelen` en `Licentieregistratie`.
 
@@ -45,7 +45,7 @@ components:
         De majorversie staat in de URI.
         Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 0.10.0-rc.2
+      default: 0.10.0-rc.3
     ActivationCodeRequest:
       title: ActivationCodeRequest
       description: 'Verzoek van de `Bestelomgeving leermiddelen` aan de `Licentieregistratie` om een opgegeven
