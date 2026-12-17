@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Entitlement API
-  version: 1.2.0-rc.2
+  version: 1.2.0-rc.3
   description: |
     De Entitlement API wordt geïmplementeerd door de `Aanspraakmanager`, de `Licentieregistratie` en het `Leermiddelenportaal`.
     De Entitlement API wordt gebruikt om de digitale levering van leermiddelen aan alle betrokken referentiecomponenten te regisseren.
@@ -69,7 +69,7 @@ components:
         De majorversie staat in de URI.
         Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 1.2.0-rc.2
+      default: 1.2.0-rc.3
     EntitlementRequest:
       title: EntitlementRequest
       description: |-
@@ -211,7 +211,22 @@ components:
           description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
+          x-eduv-error-codes:
+          - '4022'
+          - '4023'
+          - '4024'
+          - '4025'
+          - '4032'
+          - '4034'
+          - '4041'
+          - '4042'
+          - '4051'
+          - '4061'
+          - '4071'
+          - '4072'
+          - '4073'
           x-voorbeeld: 0
+          x-vullingsregel: Licentieregistratie gebruikt alle codes, Leermiddelenportaal alleen 4022, 4032 en 4034.
         statusMessage:
           type: string
           description: Zie de functionele statusmeldingen in de documentatie.
