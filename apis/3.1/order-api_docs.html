@@ -66,14 +66,14 @@
 <body>
 
 <h1>Order API</h1>
-<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 16 December 2026 &nbsp;|&nbsp; Bron: order-api.yaml</div>
+<div class="meta">Edu-V Afsprakenstelsel &nbsp;|&nbsp; Gegenereerd op 17 December 2026 &nbsp;|&nbsp; Bron: order-api.yaml</div>
 <div style="margin-bottom:20px;">
-  <span class="version-badge">v1.1.0-rc.2</span><span class="status-badge status-candidate">Release Candidate</span>
+  <span class="version-badge">v1.1.0-rc.3</span><span class="status-badge status-candidate">Release Candidate</span>
 </div>
 
 <table class="meta-table">
 <tr><td>Status</td><td><span class="status-badge status-candidate">Release Candidate</span></td></tr>
-<tr><td>Versie</td><td>1.1.0-rc.2</td></tr>
+<tr><td>Versie</td><td>1.1.0-rc.3</td></tr>
 <tr><td>Afkorting</td><td>ORD</td></tr>
 <tr><td>Beheer</td><td>Werkgroep Verwerven en in gebruik nemen</td></tr>
 <tr><td>Ingangsdatum</td><td>2027-01-14</td></tr>
@@ -86,7 +86,7 @@
 <div class="description"><p>De Order API wordt geïmplementeerd door de referentiecomponenten <code>Bestelomgeving leermiddelen</code> en <code>Ordersysteem leermiddelen</code>.</p><p>De <code>Bestelomgeving leermiddelen</code> kan een OrderRequest of CreditOrderRequest naar het <code>Ordersysteem leermiddelen</code> sturen.</p><p>Verzoeken worden verstuurd en ontvangen via asynchrone transacties. Het <code>Ordersysteem leermiddelen</code> moet daarom endpoints implementeren om verzoeken te ontvangen. Daarnaast moet de <code>Bestelomgeving leermiddelen</code> bevestigingsendpoints implementeren om bevestigingen van het <code>Ordersysteem leermiddelen</code> te ontvangen dat verzoeken zijn verwerkt.</p><p><strong>Statuscodes Order API (60xx)</strong></p><ul><li><code>6001</code> - requestReferenceId missing: Het requestReferenceId ontbreekt.</li><li><code>6002</code> - requestReferenceId unknown: Het requestReferenceId is onbekend.</li><li><code>6003</code> - requestReferenceId already used: Het requestReferenceId is al eerder gebruikt.</li><li><code>6004</code> - responseReferenceId missing: Het responseReferenceId ontbreekt.</li><li><code>6005</code> - responseReferenceId already used: Het responseReferenceId is al eerder gebruikt.</li><li><code>6011</code> - purchaseOrderId unknown: Gespecificeerd inkoopordernummer is onbekend.</li><li><code>6012</code> - purchaseOrderLineId unknown: Gespecificeerd inkooporderregelnummer onbekend.</li><li><code>6013</code> - salesOrderId unknown: Gespecificeerd verkoopordernummer is onbekend.</li><li><code>6014</code> - salesOrderLineId unknown: Gespecificeerd verkooporderregelnummer is onbekend.</li><li><code>6021</code> - productId missing: Specificatie van Product ontbreekt.</li><li><code>6022</code> - productId unknown: Gespecificeerd Product onbekend bij Ontvanger.</li><li><code>6023</code> - Product not yet for sale: Gespecificeerd Product is nog niet in de verkoop.</li><li><code>6024</code> - Product not available: Gespecificeerd Product is niet beschikbaar.</li><li><code>6025</code> - Product no longer for sale: Gespecificeerd Product is niet langer in de verkoop.</li><li><code>6026</code> - deliveryAddress unknown: Het gespecificeerde afleveradres is onbekend bij de leermiddelenaanbieder.</li><li><code>6027</code> - deliveryDate declined: De afleverdatum is niet akkoord bevonden door de leermiddelenaanbieder.</li><li><code>6041</code> - contractId unknown: Gespecificeerd contractId is onbekend bij de ontvangende Licentieregistratie.</li><li><code>6042</code> - Contract restrictions: Bericht niet toegestaan als gevolg van contractuele afspraken tussen de leverancier van het leermiddel en de leverancier die de verwerving faciliteert.</li><li><code>6043</code> - Return period expired: Retourtermijn is verlopen.</li></ul></div>
 <h2>Endpoints</h2>
 <table class="endpoints-table">
-  <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes</th></tr></thead>
+  <thead><tr><th>Methode</th><th>Pad</th><th>Omschrijving</th><th>Tag</th><th>Foutcodes (response)</th></tr></thead>
   <tbody>
     <tr>
       <td><span class="method method-put">PUT</span></td>
@@ -447,7 +447,7 @@ Indien een ontvanger een bericht ontvangt met eenzelfde requestReferenceId is he
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span><div class="enum-list">codes in dit bericht: <span class="enum-val">6022</span> <span class="enum-val">6023</span> <span class="enum-val">6024</span> <span class="enum-val">6025</span> <span class="enum-val">6026</span> <span class="enum-val">6027</span> <span class="enum-val">6041</span> <span class="enum-val">6042</span></div></td>
       <td><span class="schema-desc">0 (=OK)</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
@@ -497,7 +497,7 @@ Indien een ontvanger een bericht ontvangt met eenzelfde requestReferenceId is he
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span><div class="enum-list">codes in dit bericht: <span class="enum-val">6022</span> <span class="enum-val">6023</span> <span class="enum-val">6024</span> <span class="enum-val">6025</span> <span class="enum-val">6026</span> <span class="enum-val">6027</span> <span class="enum-val">6041</span> <span class="enum-val">6042</span></div></td>
       <td><span class="schema-desc">0 (=OK)</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
@@ -566,7 +566,7 @@ Indien een ontvanger een bericht ontvangt met eenzelfde requestReferenceId is he
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span><div class="enum-list">codes in dit bericht: <span class="enum-val">6013</span> <span class="enum-val">6014</span> <span class="enum-val">6041</span> <span class="enum-val">6042</span> <span class="enum-val">6043</span></div></td>
       <td><span class="schema-desc">0 (=OK)</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>
@@ -616,7 +616,7 @@ Indien een ontvanger een bericht ontvangt met eenzelfde requestReferenceId is he
       <td><span class="field-name">status</span></td>
       <td><span class="field-type">integer</span></td>
       <td><span class="badge-v">V</span></td>
-      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span></td>
+      <td><span class="schema-desc">Functionele statuscode, zie <a href="https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737" target="_blank">Status- en foutcodes 1.0.0</a>. Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes: zie de beschrijving van deze API.</span><div class="enum-list">codes in dit bericht: <span class="enum-val">6013</span> <span class="enum-val">6014</span> <span class="enum-val">6041</span> <span class="enum-val">6042</span> <span class="enum-val">6043</span></div></td>
       <td><span class="schema-desc">0 (=OK)</span></td><td><span class="schema-desc"></span></td>
     </tr>    <tr>
       <td><span class="field-name">statusMessage</span></td>

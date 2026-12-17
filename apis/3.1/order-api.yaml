@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Order API
-  version: 1.1.0-rc.2
+  version: 1.1.0-rc.3
   description: |
     De Order API wordt geïmplementeerd door de referentiecomponenten `Bestelomgeving leermiddelen` en `Ordersysteem leermiddelen`.
 
@@ -52,7 +52,7 @@ components:
         De majorversie staat in de URI.
         Zie voor meer informatie de [Edu-V-richtlijnen voor versiebeheer](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/9437200/Versiebeheer).
       type: string
-      default: 1.1.0-rc.2
+      default: 1.1.0-rc.3
     OrderRequest:
       title: OrderRequest
       description: 'Verzoek van de `Bestelomgeving leermiddelen` aan het `Ordersysteem leermiddelen` om
@@ -345,6 +345,15 @@ components:
           description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
+          x-eduv-error-codes:
+          - '6022'
+          - '6023'
+          - '6024'
+          - '6025'
+          - '6026'
+          - '6027'
+          - '6041'
+          - '6042'
           x-voorbeeld: 0 (=OK)
         statusMessage:
           type: string
@@ -381,6 +390,15 @@ components:
                 description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
                   Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke
                   codes: zie de beschrijving van deze API.'
+                x-eduv-error-codes:
+                - '6022'
+                - '6023'
+                - '6024'
+                - '6025'
+                - '6026'
+                - '6027'
+                - '6041'
+                - '6042'
                 x-voorbeeld: 0 (=OK)
               statusMessage:
                 type: string
@@ -579,6 +597,12 @@ components:
           description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
             Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke codes:
             zie de beschrijving van deze API.'
+          x-eduv-error-codes:
+          - '6013'
+          - '6014'
+          - '6041'
+          - '6042'
+          - '6043'
           x-voorbeeld: 0 (=OK)
         statusMessage:
           type: string
@@ -614,6 +638,12 @@ components:
                 description: 'Functionele statuscode, zie [Status- en foutcodes 1.0.0](https://edu-v.atlassian.net/wiki/spaces/AFSPRAKENS/pages/656244737).
                   Codes worden verstuurd als integer zonder voorloopnullen (0011 = 11). API-specifieke
                   codes: zie de beschrijving van deze API.'
+                x-eduv-error-codes:
+                - '6013'
+                - '6014'
+                - '6041'
+                - '6042'
+                - '6043'
                 x-voorbeeld: 0 (=OK)
               statusMessage:
                 type: string
